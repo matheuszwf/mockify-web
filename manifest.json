@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Mockify Web",
+  "version": "0.1.0",
+  "description": "Intercept HTTP requests and return mock responses.",
+  "action": {
+    "default_title": "Mockify Web"
+  },
+  "background": {
+    "service_worker": "src/background/index.ts",
+    "type": "module"
+  },
+  "permissions": [
+    "storage",
+    "declarativeNetRequest",
+    "declarativeNetRequestWithHostAccess",
+    "webRequest",
+    "tabs"
+  ],
+  "host_permissions": ["<all_urls>"]
+}
