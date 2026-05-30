@@ -2,3 +2,9 @@
 CLAUDE.md
 AGENTS.md
 .AI/
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
