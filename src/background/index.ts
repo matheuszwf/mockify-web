@@ -1,3 +1,3 @@
 chrome.action.onClicked.addListener(() => {
-  chrome.tabs.create({ url: chrome.runtime.getURL('panel.html') })
+  chrome.tabs.create({ url: chrome.runtime.getURL('src/app/index.html') })
 })
