@@ -1,4 +1,4 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRule } from '@/lib/types'
 import type { Rule } from '@/lib/types'
 import type { MockifyWindowMessage } from '@/lib/messages'

@@ -140,7 +140,7 @@ describe('relay', () => {
 
   it('enriched event includes id and t fields', async () => {
     await fireMessage(mockEvent())
-    const call = vi.mocked(chrome.runtime.sendMessage).mock.calls[0]?.[0] as {
+    const call = vi.mocked(chrome.runtime.sendMessage).mock.calls[0]?.[0] as unknown as {
       event: { id?: string; t?: string }
     }
     expect(typeof call.event.id).toBe('string')
