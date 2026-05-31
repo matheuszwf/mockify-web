@@ -35,4 +35,11 @@ describe('CapBadge', () => {
     render(<CapBadge t="REQ" />)
     expect(screen.getByText('REQ')).toBeInTheDocument()
   })
+
+  it('uses the same text size as the other badges', () => {
+    render(<CapBadge t="RES" />)
+    const el = screen.getByText('RES')
+    expect(el.className).toContain('text-xs')
+    expect(el.className).not.toContain('text-[9px]')
+  })
 })

@@ -82,8 +82,8 @@ export function RuleListItem({
         </span>
       </div>
       <div className="flex items-center gap-2 text-[11px]">
-        <MethodBadge m={rule.method} className="px-1.5 py-0" />
-        <StatusBadge s={rule.status} className="px-1.5 py-0" />
+        <MethodBadge m={rule.method} />
+        <StatusBadge s={rule.status} />
         {rule.reqOn && <CapBadge t="REQ" />}
         {rule.resOn !== false && <CapBadge t="RES" />}
         <span className="ml-auto font-mono text-muted-foreground">{rule.hits} hits</span>

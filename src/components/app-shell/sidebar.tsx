@@ -23,7 +23,7 @@ export function Sidebar({ nav, setNav }: { nav: NavKey; setNav: (n: NavKey) => v
           <div className="text-[15px] font-semibold tracking-tight">
             Mockify <span className="text-muted-foreground">Web</span>
           </div>
-          <div className="font-mono text-[10px] text-muted-foreground">v2.4.1</div>
+          <div className="font-mono text-[10px] text-muted-foreground">v0.1.0-beta</div>
         </div>
       </div>
 

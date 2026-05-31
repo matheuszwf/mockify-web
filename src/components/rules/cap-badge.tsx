@@ -5,7 +5,7 @@ export function CapBadge({ t, className }: { t: string; className?: string }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-md border border-border bg-muted/60 px-1.5 py-0 text-[9px] font-medium leading-tight tracking-wide text-muted-foreground',
+        'inline-flex items-center rounded-md border border-border bg-muted/60 px-2 py-0.5 text-xs font-medium leading-tight tracking-wide text-muted-foreground',
         className,
       )}
     >
