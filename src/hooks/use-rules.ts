@@ -1,0 +1,77 @@
+import { useCallback, useEffect, useState } from 'react'
+import type { Rule } from '@/lib/types'
+import { createRule } from '@/lib/types'
+import { getRules, setRules, subscribe } from '@/lib/storage'
+
+/**
+ * Loads the rule list from storage and exposes mutations that update local state
+ * and persist back to `chrome.storage.local`. Order = priority. External writes
+ * (background hit counts, other tabs) are reflected live via the subscription.
+ */
+export function useRules() {
+  const [rules, setRulesState] = useState<Rule[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    let active = true
+    getRules().then((loaded) => {
+      if (active) {
+        setRulesState(loaded)
+        setLoading(false)
+      }
+    })
+    const unsubscribe = subscribe((change) => {
+      if (change.rules) setRulesState(change.rules)
+    })
+    return () => {
+      active = false
+      unsubscribe()
+    }
+  }, [])
+
+  /** Applies a transform, updates state, and persists the result. */
+  const commit = useCallback((transform: (rules: Rule[]) => Rule[]) => {
+    setRulesState((prev) => {
+      const next = transform(prev)
+      void setRules(next)
+      return next
+    })
+  }, [])
+
+  const add = useCallback((): Rule => {
+    const rule = createRule('r' + (Date.now() % 100000))
+    commit((rs) => [rule, ...rs])
+    return rule
+  }, [commit])
+
+  const update = useCallback(
+    (rule: Rule) => commit((rs) => rs.map((r) => (r.id === rule.id ? rule : r))),
+    [commit],
+  )
+
+  const toggle = useCallback(
+    (id: string) => commit((rs) => rs.map((r) => (r.id === id ? { ...r, on: !r.on } : r))),
+    [commit],
+  )
+
+  const remove = useCallback((id: string) => commit((rs) => rs.filter((r) => r.id !== id)), [commit])
+
+  const reorder = useCallback(
+    (draggedId: string, targetId: string) =>
+      commit((rs) => {
+        if (draggedId === targetId) return rs
+        const from = rs.findIndex((r) => r.id === draggedId)
+        const to = rs.findIndex((r) => r.id === targetId)
+        if (from === -1 || to === -1) return rs
+        const next = rs.slice()
+        const [moved] = next.splice(from, 1)
+        next.splice(to, 0, moved)
+        return next
+      }),
+    [commit],
+  )
+
+  const replaceAll = useCallback((next: Rule[]) => commit(() => next), [commit])
+
+  return { rules, loading, add, update, toggle, remove, reorder, replaceAll }
+}
