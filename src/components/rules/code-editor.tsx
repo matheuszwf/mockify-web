@@ -3,6 +3,9 @@ import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'rea
 /** One indentation level inside the code editor. */
 const INDENT = '  '
 
+/** Max visible lines before the editor scrolls. */
+const MAX_H = Math.round(25 * 12.5 * 1.7 + 24) // 25 lines × line-height + p-3 padding
+
 /** Minimal JSON syntax highlighter — returns highlighted spans for one line. */
 function hlLine(line: string): ReactNode {
   const re = /("(?:[^"\\]|\\.)*")(\s*:)?|\b(true|false|null)\b|(-?\d+\.?\d*)|([{}[\],])/g
@@ -98,31 +101,62 @@ export function CodeEditor({ value, onChange, placeholder }: CodeEditorProps) {
     caret.current = start + INDENT.length
   }
 
+  const handleFormat = () => {
+    try {
+      onChange(JSON.stringify(JSON.parse(text), null, 2))
+    } catch {
+      // invalid JSON — leave content unchanged
+    }
+  }
+
   return (
-    <div
-      className="relative overflow-hidden rounded-md border border-border bg-background/60 font-mono text-[12.5px] leading-[1.7]"
-      style={{ minHeight: 132 }}
-    >
-      <div className="pointer-events-none p-3" aria-hidden="true">
-        {lines.map((ln, i) => (
-          <div key={i} className="flex">
-            <span className="w-9 shrink-0 select-none pr-3 text-right text-muted-foreground/50">
-              {i + 1}
-            </span>
-            <span className="whitespace-pre">{ln ? hlLine(ln) : ' '}</span>
-          </div>
-        ))}
+    <div className="overflow-hidden rounded-md border border-border bg-background/60 font-mono text-[12.5px] leading-[1.7]">
+      {/* toolbar */}
+      <div className="flex justify-end border-b border-border/50 px-2 py-0.5">
+        <button
+          type="button"
+          onClick={handleFormat}
+          className="rounded px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+        >
+          Format
+        </button>
       </div>
-      <textarea
-        ref={ref}
-        value={text}
-        onChange={(e) => onChange(e.target.value)}
-        onKeyDown={onKeyDown}
-        spellCheck={false}
-        wrap="off"
-        placeholder={placeholder}
-        className="absolute inset-0 resize-none whitespace-pre bg-transparent p-3 pl-12 font-mono text-[12.5px] leading-[1.7] text-transparent caret-foreground outline-none placeholder:text-muted-foreground/50"
-      />
+
+      {/*
+        CSS Grid overlay: highlight div and textarea share the same grid cell [1,1].
+        The highlight div (in normal flow) drives the cell height, and the textarea
+        stretches to fill it via grid's default align-self:stretch. Both scroll
+        together inside the overflow container — this avoids the absolute-inset-0
+        height mismatch that appears when a maxHeight scroll container is used.
+      */}
+      <div className="overflow-auto" style={{ minHeight: 132, maxHeight: MAX_H }}>
+        <div className="grid grid-cols-1">
+          <div
+            className="col-start-1 row-start-1 select-none p-3"
+            aria-hidden="true"
+            style={{ pointerEvents: 'none' }}
+          >
+            {lines.map((ln, i) => (
+              <div key={i} className="flex">
+                <span className="w-9 shrink-0 pr-3 text-right text-muted-foreground/50">
+                  {i + 1}
+                </span>
+                <span className="whitespace-pre">{ln ? hlLine(ln) : ' '}</span>
+              </div>
+            ))}
+          </div>
+          <textarea
+            ref={ref}
+            value={text}
+            onChange={(e) => onChange(e.target.value)}
+            onKeyDown={onKeyDown}
+            spellCheck={false}
+            wrap="off"
+            placeholder={placeholder}
+            className="col-start-1 row-start-1 resize-none whitespace-pre bg-transparent p-3 pl-12 font-mono text-[12.5px] leading-[1.7] text-transparent caret-foreground outline-none placeholder:text-muted-foreground/50"
+          />
+        </div>
+      </div>
     </div>
   )
 }

@@ -42,4 +42,23 @@ describe('CodeEditor', () => {
     fireEvent.keyDown(ta, { key: 'Tab', shiftKey: true })
     expect(onChange).toHaveBeenCalledWith('  ab')
   })
+
+  it('renders a Format button', () => {
+    render(<CodeEditor value="{}" onChange={() => {}} />)
+    expect(screen.getByRole('button', { name: /format/i })).toBeInTheDocument()
+  })
+
+  it('Format pretty-prints valid JSON', async () => {
+    const onChange = vi.fn()
+    render(<CodeEditor value='{"a":1,"b":true}' onChange={onChange} />)
+    await userEvent.click(screen.getByRole('button', { name: /format/i }))
+    expect(onChange).toHaveBeenCalledWith('{\n  "a": 1,\n  "b": true\n}')
+  })
+
+  it('Format does not call onChange on invalid JSON', async () => {
+    const onChange = vi.fn()
+    render(<CodeEditor value="not json" onChange={onChange} />)
+    await userEvent.click(screen.getByRole('button', { name: /format/i }))
+    expect(onChange).not.toHaveBeenCalled()
+  })
 })
