@@ -110,17 +110,14 @@ export function CodeEditor({ value, onChange, placeholder }: CodeEditorProps) {
   }
 
   return (
-    <div className="overflow-hidden rounded-md border border-border bg-background/60 font-mono text-[12.5px] leading-[1.7]">
-      {/* toolbar */}
-      <div className="flex justify-end border-b border-border/50 px-2 py-0.5">
-        <button
-          type="button"
-          onClick={handleFormat}
-          className="rounded px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-        >
-          Format
-        </button>
-      </div>
+    <div className="relative overflow-hidden rounded-md border border-border bg-background/60 font-mono text-[12.5px] leading-[1.7]">
+      <button
+        type="button"
+        onClick={handleFormat}
+        className="absolute right-1 top-1 z-10 rounded px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+      >
+        Format
+      </button>
 
       {/*
         CSS Grid overlay: highlight div and textarea share the same grid cell [1,1].
