@@ -1,4 +1,7 @@
-import type { ReactNode } from 'react'
+import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
+
+/** One indentation level inside the code editor. */
+const INDENT = '  '
 
 /** Minimal JSON syntax highlighter — returns highlighted spans for one line. */
 function hlLine(line: string): ReactNode {
@@ -62,6 +65,39 @@ interface CodeEditorProps {
 export function CodeEditor({ value, onChange, placeholder }: CodeEditorProps) {
   const text = value || ''
   const lines = text.length ? text.split('\n') : ['']
+  const ref = useRef<HTMLTextAreaElement>(null)
+  const caret = useRef<number | null>(null)
+
+  // Restore the caret after a Tab edit re-renders the controlled textarea.
+  useLayoutEffect(() => {
+    if (caret.current !== null && ref.current) {
+      ref.current.selectionStart = ref.current.selectionEnd = caret.current
+      caret.current = null
+    }
+  })
+
+  // Tab indents (2 spaces); Shift+Tab outdents the caret's line by up to 2.
+  const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key !== 'Tab') return
+    e.preventDefault()
+    const ta = e.currentTarget
+    const start = ta.selectionStart
+    const end = ta.selectionEnd
+
+    if (e.shiftKey) {
+      const lineStart = text.lastIndexOf('\n', start - 1) + 1
+      const lead = text.slice(lineStart).match(/^ +/)?.[0].length ?? 0
+      const remove = Math.min(INDENT.length, lead)
+      if (remove === 0) return
+      onChange(text.slice(0, lineStart) + text.slice(lineStart + remove))
+      caret.current = Math.max(lineStart, start - remove)
+      return
+    }
+
+    onChange(text.slice(0, start) + INDENT + text.slice(end))
+    caret.current = start + INDENT.length
+  }
+
   return (
     <div
       className="relative overflow-hidden rounded-md border border-border bg-background/60 font-mono text-[12.5px] leading-[1.7]"
@@ -78,8 +114,10 @@ export function CodeEditor({ value, onChange, placeholder }: CodeEditorProps) {
         ))}
       </div>
       <textarea
+        ref={ref}
         value={text}
         onChange={(e) => onChange(e.target.value)}
+        onKeyDown={onKeyDown}
         spellCheck={false}
         wrap="off"
         placeholder={placeholder}

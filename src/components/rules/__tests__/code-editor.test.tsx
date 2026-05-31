@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { CodeEditor } from '../code-editor'
 
@@ -23,5 +23,23 @@ describe('CodeEditor', () => {
     render(<CodeEditor value="" onChange={onChange} placeholder="// empty" />)
     await userEvent.type(screen.getByRole('textbox'), 'x')
     expect(onChange).toHaveBeenCalledWith('x')
+  })
+
+  it('inserts two spaces when Tab is pressed', () => {
+    const onChange = vi.fn()
+    render(<CodeEditor value="ab" onChange={onChange} />)
+    const ta = screen.getByRole('textbox') as HTMLTextAreaElement
+    ta.setSelectionRange(0, 0)
+    fireEvent.keyDown(ta, { key: 'Tab' })
+    expect(onChange).toHaveBeenCalledWith('  ab')
+  })
+
+  it('outdents the line by up to two spaces on Shift+Tab', () => {
+    const onChange = vi.fn()
+    render(<CodeEditor value="    ab" onChange={onChange} />)
+    const ta = screen.getByRole('textbox') as HTMLTextAreaElement
+    ta.setSelectionRange(4, 4)
+    fireEvent.keyDown(ta, { key: 'Tab', shiftKey: true })
+    expect(onChange).toHaveBeenCalledWith('  ab')
   })
 })
