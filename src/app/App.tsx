@@ -4,6 +4,7 @@ import { Header } from '@/components/app-shell/header'
 import { RulesPage } from '@/pages/rules/rules-page'
 import { LivePage } from '@/pages/live/live-page'
 import { SettingsPage } from '@/pages/settings/settings-page'
+import { ToastProvider, useToastContext } from '@/components/app-shell/toast'
 import { useSettings } from '@/hooks/use-settings'
 
 const TITLE: Record<NavKey, string> = {
@@ -19,10 +20,22 @@ export function initialNav(): NavKey {
 }
 
 export default function App() {
+  return (
+    <ToastProvider>
+      <AppShell />
+    </ToastProvider>
+  )
+}
+
+function AppShell() {
   const [nav, setNav] = useState<NavKey>(initialNav)
   const { settings, update } = useSettings()
+  const { show } = useToastContext()
   const intercepting = settings.intercepting
-  const setIntercepting = (v: boolean) => update({ intercepting: v })
+  const setIntercepting = (v: boolean) => {
+    update({ intercepting: v })
+    show(v ? 'Intercepting enabled' : 'Interception paused', v ? 'success' : 'warning')
+  }
 
   return (
     <div className="flex h-screen overflow-hidden bg-background font-sans text-foreground">

@@ -1,12 +1,75 @@
+import { useState } from 'react'
+import type { Rule } from '@/lib/types'
+import { useRules } from '@/hooks/use-rules'
+import { useToastContext } from '@/components/app-shell/toast'
 import { Hero } from '@/components/rules/hero'
+import { RuleList } from '@/components/rules/rule-list'
+import { RuleEditor } from '@/components/rules/rule-editor'
 
-/** Placeholder Rules screen — the list + editor land in Phase 2. */
+/** Rules screen: Hero + master-detail (list + editor) with a save toast. */
 export function RulesPage() {
+  const { rules, add, update, toggle, remove, reorder } = useRules()
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [draft, setDraft] = useState<Rule | null>(null)
+  const [draftFor, setDraftFor] = useState<string | null>(null)
+  const [filter, setFilter] = useState('')
+  const { show } = useToastContext()
+
+  // Effective selection: explicit pick, else the first rule.
+  const effectiveId = selectedId ?? rules[0]?.id ?? null
+
+  // Sync the editable draft to the effective selection during render. Edits keep
+  // `draftFor` equal to `effectiveId`, so they are not clobbered.
+  if (effectiveId !== draftFor) {
+    const r = rules.find((x) => x.id === effectiveId) ?? null
+    setDraft(r ? { ...r } : null)
+    setDraftFor(effectiveId)
+  }
+
+  const saveDraft = () => {
+    if (!draft) return
+    update(draft)
+    show('Rule saved')
+  }
+
+  const deleteRule = () => {
+    if (!draft) return
+    const next = rules.filter((r) => r.id !== draft.id)
+    remove(draft.id)
+    setSelectedId(next.length ? next[0].id : null)
+  }
+
+  const addRule = () => {
+    const nr = add()
+    setSelectedId(nr.id)
+  }
+
+  const toggleRule = (id: string) => {
+    const r = rules.find((x) => x.id === id)
+    toggle(id)
+    if (r) show(r.on ? 'Rule disabled' : 'Rule enabled')
+  }
+
+  // Keep the editor's Active badge in sync with toggles made in the list.
+  const liveDraft = draft
+    ? { ...draft, on: (rules.find((r) => r.id === draft.id) || draft).on }
+    : draft
+
   return (
     <div className="flex flex-col gap-5">
       <Hero />
-      <div className="rounded-lg border border-border bg-card p-10 text-center text-sm text-muted-foreground">
-        Rules editor coming soon.
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[360px_minmax(0,1fr)]">
+        <RuleList
+          rules={rules}
+          selectedId={effectiveId}
+          filter={filter}
+          setFilter={setFilter}
+          onSelect={setSelectedId}
+          onToggle={toggleRule}
+          onAdd={addRule}
+          onReorder={reorder}
+        />
+        <RuleEditor rule={liveDraft} onChange={setDraft} onSave={saveDraft} onDelete={deleteRule} />
       </div>
     </div>
   )
