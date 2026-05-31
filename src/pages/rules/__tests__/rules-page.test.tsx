@@ -1,0 +1,42 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { resetChromeMock } from '@/test/mocks/chrome'
+import { getRules } from '@/lib/storage'
+import { RulesPage } from '../rules-page'
+
+beforeEach(() => {
+  resetChromeMock()
+})
+
+describe('RulesPage', () => {
+  it('loads the seed and shows the first rule in the editor', async () => {
+    render(<RulesPage />)
+    await waitFor(() => expect(screen.getByDisplayValue('Current user')).toBeInTheDocument())
+  })
+
+  it('selecting a row loads that rule into the editor', async () => {
+    render(<RulesPage />)
+    await waitFor(() => expect(screen.getByText('Feature flags')).toBeInTheDocument())
+    await userEvent.click(screen.getByText('Feature flags').closest('[role="button"]')!)
+    expect(screen.getByDisplayValue('Feature flags')).toBeInTheDocument()
+  })
+
+  it('adds a new rule and selects it', async () => {
+    render(<RulesPage />)
+    await waitFor(() => expect(screen.getByRole('button', { name: 'New mock' })).toBeInTheDocument())
+    await userEvent.click(screen.getByRole('button', { name: 'New mock' }))
+    expect(screen.getByDisplayValue('New route')).toBeInTheDocument()
+  })
+
+  it('saves an edit and shows the toast', async () => {
+    render(<RulesPage />)
+    await waitFor(() => expect(screen.getByDisplayValue('Current user')).toBeInTheDocument())
+    await userEvent.type(screen.getByDisplayValue('Current user'), ' 2')
+    await userEvent.click(screen.getByRole('button', { name: /save rule/i }))
+    expect(screen.getByText('Rule saved')).toBeInTheDocument()
+    await waitFor(async () =>
+      expect((await getRules()).some((r) => r.name === 'Current user 2')).toBe(true),
+    )
+  })
+})
