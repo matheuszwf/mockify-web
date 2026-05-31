@@ -19,6 +19,13 @@ describe('Toast', () => {
     expect(wrapper.className).toContain('top-6')
     expect(wrapper.className).not.toContain('bottom-6')
   })
+
+  it('renders the warning tone with an amber accent', () => {
+    const { container } = render(<Toast show message="Interception paused" tone="warning" />)
+    const card = container.querySelector('.shadow-xl') as HTMLElement
+    expect(card.className).toContain('border-amber-500/40')
+    expect(container.querySelector('.text-amber-400')).toBeInTheDocument()
+  })
 })
 
 describe('useToast', () => {
@@ -30,7 +37,7 @@ describe('useToast', () => {
     expect(result.current.toast.show).toBe(false)
 
     act(() => result.current.show('Rule saved'))
-    expect(result.current.toast).toEqual({ show: true, message: 'Rule saved' })
+    expect(result.current.toast).toEqual({ show: true, message: 'Rule saved', tone: 'success' })
 
     act(() => vi.advanceTimersByTime(1600))
     expect(result.current.toast.show).toBe(false)

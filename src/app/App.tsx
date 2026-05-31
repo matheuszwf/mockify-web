@@ -34,7 +34,7 @@ function AppShell() {
   const intercepting = settings.intercepting
   const setIntercepting = (v: boolean) => {
     update({ intercepting: v })
-    show(v ? 'Intercepting enabled' : 'Interception paused')
+    show(v ? 'Intercepting enabled' : 'Interception paused', v ? 'success' : 'warning')
   }
 
   return (

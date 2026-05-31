@@ -43,9 +43,10 @@ describe('App routing', () => {
     expect(screen.getByText(/settings coming soon/i)).toBeInTheDocument()
   })
 
-  it('shows a toast when the intercepting toggle is clicked', async () => {
-    render(<App />)
+  it('shows a warning-toned toast when intercepting is paused', async () => {
+    const { container } = render(<App />)
     await userEvent.click(screen.getByRole('button', { name: /intercepting/i }))
     expect(await screen.findByText('Interception paused')).toBeInTheDocument()
+    expect(container.querySelector('.text-amber-400')).toBeInTheDocument()
   })
 })
