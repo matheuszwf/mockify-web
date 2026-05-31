@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Rule } from '@/lib/types'
 import { useRules } from '@/hooks/use-rules'
-import { useToast, Toast } from '@/components/app-shell/toast'
+import { useToastContext } from '@/components/app-shell/toast'
 import { Hero } from '@/components/rules/hero'
 import { RuleList } from '@/components/rules/rule-list'
 import { RuleEditor } from '@/components/rules/rule-editor'
@@ -13,7 +13,7 @@ export function RulesPage() {
   const [draft, setDraft] = useState<Rule | null>(null)
   const [draftFor, setDraftFor] = useState<string | null>(null)
   const [filter, setFilter] = useState('')
-  const { toast, show } = useToast()
+  const { show } = useToastContext()
 
   // Effective selection: explicit pick, else the first rule.
   const effectiveId = selectedId ?? rules[0]?.id ?? null
@@ -44,6 +44,12 @@ export function RulesPage() {
     setSelectedId(nr.id)
   }
 
+  const toggleRule = (id: string) => {
+    const r = rules.find((x) => x.id === id)
+    toggle(id)
+    if (r) show(r.on ? 'Rule disabled' : 'Rule enabled')
+  }
+
   // Keep the editor's Active badge in sync with toggles made in the list.
   const liveDraft = draft
     ? { ...draft, on: (rules.find((r) => r.id === draft.id) || draft).on }
@@ -59,13 +65,12 @@ export function RulesPage() {
           filter={filter}
           setFilter={setFilter}
           onSelect={setSelectedId}
-          onToggle={toggle}
+          onToggle={toggleRule}
           onAdd={addRule}
           onReorder={reorder}
         />
         <RuleEditor rule={liveDraft} onChange={setDraft} onSave={saveDraft} onDelete={deleteRule} />
       </div>
-      <Toast show={toast.show} message={toast.message} />
     </div>
   )
 }

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { Check } from 'lucide-react'
 
 const TOAST_MS = 1600
@@ -37,4 +38,24 @@ export function useToast() {
   useEffect(() => () => clearTimeout(timer.current), [])
 
   return { toast, show }
+}
+
+const ToastContext = createContext<{ show: (message: string) => void } | null>(null)
+
+/** App-wide toast: owns a single toast and exposes `show` to any descendant. */
+export function ToastProvider({ children }: { children: ReactNode }) {
+  const { toast, show } = useToast()
+  return (
+    <ToastContext.Provider value={{ show }}>
+      {children}
+      <Toast show={toast.show} message={toast.message} />
+    </ToastContext.Provider>
+  )
+}
+
+/** Returns `{ show }` from the nearest `ToastProvider`. */
+export function useToastContext() {
+  const ctx = useContext(ToastContext)
+  if (!ctx) throw new Error('useToastContext must be used within a ToastProvider')
+  return ctx
 }
