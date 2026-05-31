@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
+import { Braces } from 'lucide-react'
 
 /** One indentation level inside the code editor. */
 const INDENT = '  '
@@ -114,8 +115,9 @@ export function CodeEditor({ value, onChange, placeholder }: CodeEditorProps) {
       <button
         type="button"
         onClick={handleFormat}
-        className="absolute right-1 top-1 z-10 rounded px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+        className="absolute right-3 top-3 z-10 flex items-center gap-1 rounded border border-border bg-card/80 px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
       >
+        <Braces className="h-3 w-3" />
         Format
       </button>
 
