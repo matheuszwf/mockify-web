@@ -61,7 +61,16 @@ export const chromeMock = {
       addListener: vi.fn(),
       removeListener: vi.fn(),
     },
+    onInstalled: {
+      addListener: vi.fn(),
+    },
+    onStartup: {
+      addListener: vi.fn(),
+    },
     getURL: vi.fn((path: string) => `chrome-extension://mock-id/${path}`),
+  },
+  tabs: {
+    create: vi.fn(),
   },
   action: {
     setBadgeText: vi.fn(() => Promise.resolve()),
