@@ -64,6 +64,34 @@ describe('RuleList', () => {
     expect(onSelect).not.toHaveBeenCalled()
   })
 
+  it('shows REQ/RES badges when only the headers are enabled', () => {
+    const r: Rule = {
+      ...createRule('r3'),
+      name: 'HeadersOnly',
+      resOn: false,
+      resHeadersOn: true,
+      reqOn: false,
+      reqHeadersOn: true,
+    }
+    render(<Harness rules={[r]} />)
+    expect(screen.getByText('RES')).toBeInTheDocument()
+    expect(screen.getByText('REQ')).toBeInTheDocument()
+  })
+
+  it('hides REQ/RES badges when neither body nor headers are enabled', () => {
+    const r: Rule = {
+      ...createRule('r4'),
+      name: 'Off',
+      resOn: false,
+      resHeadersOn: false,
+      reqOn: false,
+      reqHeadersOn: false,
+    }
+    render(<Harness rules={[r]} />)
+    expect(screen.queryByText('RES')).not.toBeInTheDocument()
+    expect(screen.queryByText('REQ')).not.toBeInTheDocument()
+  })
+
   it('calls onReorder(dragged, target) on drop', () => {
     const onReorder = vi.fn()
     render(<Harness onReorder={onReorder} />)
