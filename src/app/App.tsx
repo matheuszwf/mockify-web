@@ -1,10 +1,40 @@
-import { Button } from '@/components/ui/button'
+import { useState } from 'react'
+import { Sidebar, type NavKey } from '@/components/app-shell/sidebar'
+import { Header } from '@/components/app-shell/header'
+import { RulesPage } from '@/pages/rules/rules-page'
+import { LivePage } from '@/pages/live/live-page'
+import { SettingsPage } from '@/pages/settings/settings-page'
+import { useSettings } from '@/hooks/use-settings'
+
+const TITLE: Record<NavKey, string> = {
+  rules: 'Rules',
+  live: 'Live Network',
+  settings: 'Settings',
+}
+
+/** Resolves the initial view from the URL hash (`#live` / `#settings`), else Rules. */
+export function initialNav(): NavKey {
+  const hash = typeof location !== 'undefined' ? location.hash.slice(1) : ''
+  return hash === 'live' || hash === 'settings' ? hash : 'rules'
+}
 
 export default function App() {
+  const [nav, setNav] = useState<NavKey>(initialNav)
+  const { settings, update } = useSettings()
+  const intercepting = settings.intercepting
+  const setIntercepting = (v: boolean) => update({ intercepting: v })
+
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background">
-      <h1 className="text-2xl font-semibold text-foreground">Mockify Web</h1>
-      <Button>Get started</Button>
+    <div className="flex h-screen overflow-hidden bg-background font-sans text-foreground">
+      <Sidebar nav={nav} setNav={setNav} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Header title={TITLE[nav]} intercepting={intercepting} setIntercepting={setIntercepting} />
+        <div className="flex-1 overflow-y-auto p-6">
+          {nav === 'rules' && <RulesPage />}
+          {nav === 'live' && <LivePage />}
+          {nav === 'settings' && <SettingsPage />}
+        </div>
+      </div>
     </div>
   )
 }
