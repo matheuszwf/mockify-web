@@ -144,7 +144,7 @@ export function RuleEditor({ rule, onChange, onSave, onDelete }: RuleEditorProps
                         <Input
                           value={rule.status}
                           onChange={(e) => set({ status: +e.target.value || 0 })}
-                          className="h-8 font-mono text-[13px]"
+                          className="h-9 font-mono text-[13px]"
                         />
                       </div>
                     </div>
@@ -156,7 +156,7 @@ export function RuleEditor({ rule, onChange, onSave, onDelete }: RuleEditorProps
                         <Input
                           value={rule.delay}
                           onChange={(e) => set({ delay: +e.target.value || 0 })}
-                          className="h-8 font-mono text-[13px]"
+                          className="h-9 font-mono text-[13px]"
                         />
                       </div>
                     </div>
