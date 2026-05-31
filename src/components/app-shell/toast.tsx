@@ -6,7 +6,7 @@ const TOAST_MS = 1600
 export function Toast({ show, message }: { show: boolean; message: string }) {
   if (!show) return null
   return (
-    <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2">
+    <div className="fixed top-6 left-1/2 z-50 -translate-x-1/2">
       <div
         className="flex items-center gap-2.5 rounded-lg border border-primary/30 bg-card px-4 py-3 shadow-xl"
         style={{ animation: 'fadein .2s ease' }}

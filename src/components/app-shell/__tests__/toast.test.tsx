@@ -12,6 +12,13 @@ describe('Toast', () => {
     render(<Toast show message="Rule saved" />)
     expect(screen.getByText('Rule saved')).toBeInTheDocument()
   })
+
+  it('is anchored to the top of the screen', () => {
+    const { container } = render(<Toast show message="Saved" />)
+    const wrapper = container.firstChild as HTMLElement
+    expect(wrapper.className).toContain('top-6')
+    expect(wrapper.className).not.toContain('bottom-6')
+  })
 })
 
 describe('useToast', () => {
