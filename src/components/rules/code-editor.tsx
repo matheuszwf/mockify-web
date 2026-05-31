@@ -5,7 +5,7 @@ import { Braces } from 'lucide-react'
 const INDENT = '  '
 
 /** Max visible lines before the editor scrolls. */
-const MAX_H = Math.round(25 * 12.5 * 1.7 + 24) // 25 lines × line-height + p-3 padding
+const MAX_H = Math.round(20 * 12.5 * 1.7 + 24) // 20 lines × line-height + p-3 padding
 
 /** Minimal JSON syntax highlighter — returns highlighted spans for one line. */
 function hlLine(line: string): ReactNode {
