@@ -10,7 +10,8 @@
     "test": "vitest",
     "test:coverage": "vitest --coverage",
     "lint": "eslint src",
-    "format": "prettier --write src"
+    "format": "prettier --write src",
+    "test:page": "vite test-page --port 5180 --strictPort"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.0",

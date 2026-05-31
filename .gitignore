@@ -11,3 +11,6 @@ dist/
 
 # Test coverage
 coverage/
+
+# Local manual test harness (not shared)
+test-page/
