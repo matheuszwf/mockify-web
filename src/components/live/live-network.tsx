@@ -61,7 +61,7 @@ export function LiveNetwork({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search rule"
-            className="h-8 w-48 rounded-md border border-border bg-background pl-7 pr-6 font-mono text-[12px] text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            className="h-9 w-48 rounded-md border border-border bg-background pl-7 pr-6 font-mono text-[12px] text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           />
           {query && (
             <button
