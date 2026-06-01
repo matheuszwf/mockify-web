@@ -85,7 +85,7 @@ export function SettingsPage() {
           className="hidden"
           onChange={onImport}
         />
-        <span className="ml-auto font-mono text-xs text-muted-foreground">Mockify Web v2.4.1</span>
+        <span className="ml-auto font-mono text-xs text-muted-foreground">Mockify Web v0.1.0</span>
       </div>
     </div>
   )
