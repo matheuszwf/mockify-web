@@ -31,7 +31,7 @@ describe('App routing', () => {
   it('switches views when a nav item is clicked', async () => {
     render(<App />)
     await userEvent.click(screen.getByRole('button', { name: 'Live Network' }))
-    expect(screen.getByText(/live network coming soon/i)).toBeInTheDocument()
+    expect(screen.getByText('Live network')).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Settings' }))
     expect(screen.getByText(/settings coming soon/i)).toBeInTheDocument()

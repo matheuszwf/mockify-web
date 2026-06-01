@@ -1,8 +1,24 @@
-/** Placeholder Live Network screen — the feed lands in Phase 4. */
-export function LivePage() {
+import { useRules } from '@/hooks/use-rules'
+import { useNetworkFeed } from '@/hooks/use-network-feed'
+import { LiveNetwork } from '@/components/live/live-network'
+
+interface LivePageProps {
+  logNetwork: boolean
+  onOpenRule: (id: string) => void
+}
+
+export function LivePage({ logNetwork, onOpenRule }: LivePageProps) {
+  const { rules } = useRules()
+  const { events, shown, mockedOnly, setMockedOnly, clear } = useNetworkFeed(logNetwork)
   return (
-    <div className="rounded-lg border border-border bg-card p-10 text-center text-sm text-muted-foreground">
-      Live Network coming soon.
-    </div>
+    <LiveNetwork
+      feed={events}
+      shown={shown}
+      rules={rules}
+      mockedOnly={mockedOnly}
+      setMockedOnly={setMockedOnly}
+      onClear={clear}
+      onOpenRule={onOpenRule}
+    />
   )
 }

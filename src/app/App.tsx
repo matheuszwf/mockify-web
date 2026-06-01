@@ -29,12 +29,17 @@ export default function App() {
 
 function AppShell() {
   const [nav, setNav] = useState<NavKey>(initialNav)
+  const [pendingRule, setPendingRule] = useState<string | null>(null)
   const { settings, update } = useSettings()
   const { show } = useToastContext()
   const intercepting = settings.intercepting
   const setIntercepting = (v: boolean) => {
     update({ intercepting: v })
     show(v ? 'Intercepting enabled' : 'Interception paused', v ? 'success' : 'warning')
+  }
+  const onOpenRule = (id: string) => {
+    setNav('rules')
+    setPendingRule(id)
   }
 
   return (
@@ -43,8 +48,15 @@ function AppShell() {
       <div className="flex min-w-0 flex-1 flex-col">
         <Header title={TITLE[nav]} intercepting={intercepting} setIntercepting={setIntercepting} />
         <div className="flex-1 overflow-y-auto p-6">
-          {nav === 'rules' && <RulesPage />}
-          {nav === 'live' && <LivePage />}
+          {nav === 'rules' && (
+            <RulesPage
+              openRuleId={pendingRule ?? undefined}
+              onRuleOpened={() => setPendingRule(null)}
+            />
+          )}
+          {nav === 'live' && (
+            <LivePage logNetwork={settings.logNetwork} onOpenRule={onOpenRule} />
+          )}
           {nav === 'settings' && <SettingsPage />}
         </div>
       </div>

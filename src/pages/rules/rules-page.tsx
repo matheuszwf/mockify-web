@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Rule } from '@/lib/types'
 import { useRules } from '@/hooks/use-rules'
 import { useToastContext } from '@/components/app-shell/toast'
@@ -6,14 +6,26 @@ import { Hero } from '@/components/rules/hero'
 import { RuleList } from '@/components/rules/rule-list'
 import { RuleEditor } from '@/components/rules/rule-editor'
 
+interface RulesPageProps {
+  openRuleId?: string
+  onRuleOpened?: () => void
+}
+
 /** Rules screen: Hero + master-detail (list + editor) with a save toast. */
-export function RulesPage() {
+export function RulesPage({ openRuleId, onRuleOpened }: RulesPageProps = {}) {
   const { rules, add, update, toggle, remove, reorder } = useRules()
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [draft, setDraft] = useState<Rule | null>(null)
   const [draftFor, setDraftFor] = useState<string | null>(null)
   const [filter, setFilter] = useState('')
   const { show } = useToastContext()
+
+  useEffect(() => {
+    if (openRuleId) {
+      setSelectedId(openRuleId)
+      onRuleOpened?.()
+    }
+  }, [openRuleId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Effective selection: explicit pick, else the first rule.
   const effectiveId = selectedId ?? rules[0]?.id ?? null
