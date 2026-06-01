@@ -38,6 +38,14 @@ function tryParse(v: string): unknown {
   try { return JSON.parse(v) } catch { return v }
 }
 
+function responseDetail(rule: Rule): Record<string, unknown> {
+  return { status: rule.status, body: tryParse(rule.body), contentType: rule.contentType, delay: rule.delay, headers: rule.headers }
+}
+
+function requestDetail(rule: Rule): Record<string, unknown> {
+  return { body: tryParse(rule.reqBody), headers: rule.reqHeaders }
+}
+
 function logIntercept(
   method: string,
   url: string,
@@ -90,10 +98,8 @@ window.fetch = async function patchedFetch(
       const response = await buildMockResponse(rule)
       const ms = Math.round(performance.now() - t0)
       const tags = reqModified ? ['request rewrite', 'mock response'] : ['mock response']
-      const detail: Record<string, unknown> = {
-        response: { status: rule.status, body: tryParse(rule.body), contentType: rule.contentType, delay: rule.delay, headers: rule.headers },
-      }
-      if (reqModified) detail['request'] = { body: tryParse(rule.reqBody), headers: rule.reqHeaders }
+      const detail: Record<string, unknown> = { response: responseDetail(rule) }
+      if (reqModified) detail['request'] = requestDetail(rule)
       logIntercept(method, url, rule, response.status, ms, tags, detail)
       emitEvent({ url, method, status: response.status, ms, mock: true, ruleId: rule.id })
       return response
@@ -105,7 +111,7 @@ window.fetch = async function patchedFetch(
 
     const tags: string[] = []
     const detail: Record<string, unknown> = {}
-    if (reqModified) { tags.push('request rewrite'); detail['request'] = { body: tryParse(rule.reqBody), headers: rule.reqHeaders } }
+    if (reqModified) { tags.push('request rewrite'); detail['request'] = requestDetail(rule) }
     if (rule.resHeadersOn) { tags.push('response headers'); detail['responseHeaders'] = rule.headers }
     if (tags.length > 0) logIntercept(method, url, rule, result.status, ms, tags, detail)
 
@@ -150,7 +156,7 @@ class MockXHR extends OrigXHR {
         this.dispatchEvent(new ProgressEvent('load'))
         this.dispatchEvent(new ProgressEvent('loadend'))
         logIntercept(this._xhrMethod, this._xhrUrl, rule, rule.status, ms, ['mock response'], {
-          response: { status: rule.status, body: tryParse(rule.body), contentType: rule.contentType, delay: rule.delay, headers: rule.headers },
+          response: responseDetail(rule),
         })
         emitEvent({
           url: this._xhrUrl,
@@ -178,7 +184,7 @@ class MockXHR extends OrigXHR {
       this.addEventListener('loadend', () => {
         const ms = Math.round(performance.now() - t0)
         logIntercept(this._xhrMethod, this._xhrUrl, rule, this.status, ms, ['request rewrite'], {
-          request: { body: tryParse(rule.reqBody), headers: rule.reqHeaders },
+          request: requestDetail(rule),
         })
         emitEvent({
           url: this._xhrUrl,

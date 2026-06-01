@@ -39,7 +39,7 @@ export function useRules() {
   }, [])
 
   const add = useCallback((): Rule => {
-    const rule = createRule('r' + (Date.now() % 100000))
+    const rule = createRule('r' + crypto.randomUUID().slice(0, 8))
     commit((rs) => [rule, ...rs])
     return rule
   }, [commit])
