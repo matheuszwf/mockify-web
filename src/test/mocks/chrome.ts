@@ -56,6 +56,9 @@ export const chromeMock = {
     },
   },
   runtime: {
+    // Presence of `id` marks the extension context as valid (bridge.ts guards
+    // chrome.* calls behind `chrome.runtime?.id`).
+    id: 'mock-extension-id',
     sendMessage: vi.fn(() => Promise.resolve()),
     onMessage: {
       addListener: vi.fn(),
