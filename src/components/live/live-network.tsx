@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/card'
 import { MethodBadge } from '@/components/rules/method-badge'
 import { StatusBadge } from '@/components/rules/status-badge'
 
-const COLS = 'grid-cols-[84px_80px_minmax(0,1fr)_60px_72px_92px] gap-x-4'
+const COLS = 'grid-cols-[84px_70px_minmax(0,1fr)_60px_72px_92px] gap-x-4'
 
 interface LiveNetworkProps {
   feed: NetworkEvent[]
