@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { resetChromeMock } from '@/test/mocks/chrome'
 import { DEFAULT_SETTINGS } from './types'
 import { RULES_SEED } from './seed'
-import { getRules, getSettings, setRules, setSettings, subscribe } from './storage'
+import { getNetworkFeed, getRules, getSettings, setNetworkFeed, setRules, setSettings, subscribe } from './storage'
+import type { NetworkEvent } from './types'
 
 beforeEach(() => {
   resetChromeMock()
@@ -39,10 +40,47 @@ describe('getSettings / setSettings', () => {
     await setSettings({ logNetwork: false })
     await setSettings({ countBadge: false })
     expect(await getSettings()).toEqual({
-      intercepting: true,
+      ...DEFAULT_SETTINGS,
       logNetwork: false,
       countBadge: false,
     })
+  })
+})
+
+describe('getNetworkFeed / setNetworkFeed', () => {
+  const makeEvent = (id: string): NetworkEvent => ({
+    id,
+    t: '12:00:00',
+    m: 'GET',
+    s: 200,
+    ms: 10,
+    url: 'https://example.com/api',
+    mock: true,
+    ruleId: 'r1',
+  })
+
+  it('returns [] when the key is absent', async () => {
+    expect(await getNetworkFeed()).toEqual([])
+  })
+
+  it('returns stored events when present', async () => {
+    const events = [makeEvent('e1'), makeEvent('e2')]
+    await setNetworkFeed(events)
+    expect(await getNetworkFeed()).toEqual(events)
+  })
+
+  it('overwrites previous value on subsequent writes', async () => {
+    await setNetworkFeed([makeEvent('e1')])
+    await setNetworkFeed([makeEvent('e2')])
+    const result = await getNetworkFeed()
+    expect(result).toHaveLength(1)
+    expect(result[0].id).toBe('e2')
+  })
+
+  it('persists an empty array', async () => {
+    await setNetworkFeed([makeEvent('e1')])
+    await setNetworkFeed([])
+    expect(await getNetworkFeed()).toEqual([])
   })
 })
 

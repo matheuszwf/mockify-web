@@ -38,7 +38,7 @@ function AppShell() {
   const { settings, update } = useSettings()
   const { rules, replaceAll } = useRules()
   const { show } = useToastContext()
-  const feed = useNetworkFeed(settings.logNetwork)
+  const feed = useNetworkFeed(settings.logNetwork, settings.persistLog, settings.feedCap)
   const fileInput = useRef<HTMLInputElement>(null)
 
   const intercepting = settings.intercepting

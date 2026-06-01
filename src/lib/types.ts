@@ -80,12 +80,18 @@ export interface Settings {
   logNetwork: boolean
   /** Show the running intercept count on the toolbar icon. */
   countBadge: boolean
+  /** Persist feed events to storage so they survive page reloads. */
+  persistLog: boolean
+  /** Maximum number of events kept in the feed buffer (50–500). */
+  feedCap: number
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   intercepting: true,
   logNetwork: true,
   countBadge: true,
+  persistLog: false,
+  feedCap: 200,
 }
 
 /** Placeholder hints for the URL field, keyed by match type. */
