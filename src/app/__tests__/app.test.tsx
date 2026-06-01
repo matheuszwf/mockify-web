@@ -49,11 +49,11 @@ describe('App routing', () => {
     expect(await screen.findByText(/active/)).toBeInTheDocument()
   })
 
-  it('does NOT show stats badge on the Live Network view', async () => {
+  it('shows stats badge on the Live Network view too', async () => {
     render(<App />)
     await userEvent.click(screen.getByRole('button', { name: 'Live Network' }))
     await screen.findByText('Live network')
-    expect(screen.queryByText(/active/)).not.toBeInTheDocument()
+    expect(screen.getByText(/active/)).toBeInTheDocument()
   })
 
   it('shows Export button on the Rules view', async () => {

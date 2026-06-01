@@ -51,11 +51,11 @@ function AppShell() {
     setPendingRule(id)
   }
 
-  const badge = nav === 'rules' ? {
+  const badge = {
     hits: feed.events.filter((e) => e.mock).length,
     rules: rules.length,
     active: rules.filter((r) => r.on).length,
-  } : null
+  }
 
   const onImport = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
