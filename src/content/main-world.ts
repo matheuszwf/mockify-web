@@ -27,11 +27,11 @@ function emitEvent(e: MockifyEvent): void {
 // ─── Console logger ──────────────────────────────────────────────────────────
 
 const METHOD_STYLE: Record<string, string> = {
-  GET:    'background:#14532d;color:#4ade80',
-  POST:   'background:#0c4a6e;color:#38bdf8',
-  PUT:    'background:#78350f;color:#fbbf24',
-  PATCH:  'background:#3b0764;color:#a78bfa',
-  DELETE: 'background:#4c0519;color:#fb7185',
+  GET:    'color:#4ade80',
+  POST:   'color:#38bdf8',
+  PUT:    'color:#fbbf24',
+  PATCH:  'color:#a78bfa',
+  DELETE: 'color:#fb7185',
 }
 
 function logIntercept(
@@ -47,7 +47,7 @@ function logIntercept(
   console.groupCollapsed(
     '%c Mockify %c ' + method + ' %c ' + url + ' %c→ ' + status + ' %c(' + ms + 'ms)',
     'background:#14532d;color:#4ade80;font-weight:bold;padding:1px 6px;border-radius:3px',
-    mStyle + ';font-weight:bold;padding:1px 6px;border-radius:3px',
+    mStyle + ';font-weight:bold',
     'color:#d1d5db',
     'color:#6b7280',
     'color:#6b7280',
