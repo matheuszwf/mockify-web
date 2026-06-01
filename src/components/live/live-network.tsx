@@ -123,7 +123,7 @@ export function LiveNetwork({
                     <button
                       onClick={() => onOpenRule(rule.id)}
                       aria-label="Go to rule"
-                      className="inline-flex min-w-0 shrink cursor-pointer items-center gap-1.5 rounded-md border border-border px-2 py-1 text-muted-foreground transition-colors hover:border-primary/40 hover:bg-accent hover:text-primary"
+                      className="inline-flex min-w-0 shrink cursor-pointer items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-muted-foreground transition-colors hover:border-primary/40 hover:bg-accent hover:text-primary"
                     >
                       <Link className="h-3 w-3 shrink-0" />
                       <span className="truncate font-mono text-[11px]">{rule.name}</span>
