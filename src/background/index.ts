@@ -75,7 +75,7 @@ chrome.runtime.onMessage.addListener(async (msg: unknown): Promise<void> => {
   if (settings.logNetwork) {
     const networkEvent: NetworkEvent = {
       id: crypto.randomUUID(),
-      t: new Date().toISOString(),
+      t: new Date().toTimeString().slice(0, 8),
       m: event.method as HttpMethod,
       s: event.status,
       ms: event.ms,

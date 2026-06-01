@@ -59,7 +59,7 @@ export interface Rule {
 
 /** A single row in the Live network feed (emitted in Phase 3, shown in Phase 4). */
 export interface NetworkEvent {
-  id?: string
+  id: string
   t: string
   m: HttpMethod
   s: number
