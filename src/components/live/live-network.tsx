@@ -1,11 +1,12 @@
-import { Activity, Filter, Link, Trash2, Zap } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { Activity, Filter, Link, Search, Trash2, X, Zap } from 'lucide-react'
 import type { NetworkEvent, Rule } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { Card } from '@/components/ui/card'
 import { MethodBadge } from '@/components/rules/method-badge'
 import { StatusBadge } from '@/components/rules/status-badge'
 
-const COLS = 'grid-cols-[84px_60px_minmax(0,1fr)_60px_72px_92px] gap-x-4'
+const COLS = 'grid-cols-[84px_60px_minmax(0,1fr)_60px_72px_92px_120px] gap-x-4'
 
 interface LiveNetworkProps {
   feed: NetworkEvent[]
@@ -15,6 +16,7 @@ interface LiveNetworkProps {
   setMockedOnly: (v: boolean) => void
   onClear: () => void
   onOpenRule: (id: string) => void
+  feedCap: number
 }
 
 export function LiveNetwork({
@@ -25,7 +27,25 @@ export function LiveNetwork({
   setMockedOnly,
   onClear,
   onOpenRule,
+  feedCap,
 }: LiveNetworkProps) {
+  const [query, setQuery] = useState('')
+
+  const ruleMap = useMemo(() => new Map(rules.map((r) => [r.id, r])), [rules])
+
+  const filtered = query
+    ? shown.filter((ev) => {
+        const rule = ev.mock && ev.ruleId ? (ruleMap.get(ev.ruleId) ?? null) : null
+        const q = query.toLowerCase()
+        return (
+          ev.url.toLowerCase().includes(q) ||
+          ev.m.toLowerCase().includes(q) ||
+          String(ev.s).includes(q) ||
+          (rule?.name.toLowerCase().includes(q) ?? false)
+        )
+      })
+    : shown
+
   return (
     <Card className="overflow-hidden">
       {/* Header */}
@@ -33,6 +53,28 @@ export function LiveNetwork({
         <Activity className="h-4 w-4 text-primary" />
         <span className="text-sm font-semibold">Live network</span>
         <span className="font-mono text-[11px] text-muted-foreground">{feed.length} events</span>
+
+        {/* Inline search */}
+        <div className="relative ml-2 flex items-center">
+          <Search className="pointer-events-none absolute left-2 h-3.5 w-3.5 text-muted-foreground" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search by URL, method, status, rule…"
+            className="h-7 w-56 rounded-md border border-border bg-input pl-7 pr-6 font-mono text-[12px] text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-ring"
+          />
+          {query && (
+            <button
+              aria-label="Clear search"
+              onClick={() => setQuery('')}
+              className="absolute right-1.5 cursor-pointer text-muted-foreground hover:text-foreground"
+            >
+              <X className="h-3 w-3" />
+            </button>
+          )}
+        </div>
+
         <div className="ml-auto flex items-center gap-1">
           <button
             onClick={() => setMockedOnly(!mockedOnly)}
@@ -60,17 +102,18 @@ export function LiveNetwork({
         <div>STATUS</div>
         <div>LATENCY</div>
         <div>SOURCE</div>
+        <div>RULE</div>
       </div>
 
       {/* Rows */}
       <div className="divide-y divide-border/50">
-        {shown.length === 0 && (
+        {filtered.length === 0 && (
           <div className="px-5 py-8 text-center text-sm text-muted-foreground">
-            Buffer empty — waiting for requests…
+            {query ? 'No events match the search.' : 'Buffer empty — waiting for requests…'}
           </div>
         )}
-        {shown.map((ev) => {
-          const rule = ev.mock && ev.ruleId ? rules.find((r) => r.id === ev.ruleId) : null
+        {filtered.map((ev) => {
+          const rule = ev.mock && ev.ruleId ? (ruleMap.get(ev.ruleId) ?? null) : null
           return (
             <div key={ev.id} className={cn('grid items-center px-5 py-2.5 text-sm', COLS)}>
               <span className="font-mono text-[12px] text-muted-foreground">{ev.t}</span>
@@ -113,6 +156,18 @@ export function LiveNetwork({
                   </span>
                 )}
               </span>
+              <span className="group/rule relative min-w-0">
+                {rule && (
+                  <>
+                    <span className="block max-w-[120px] truncate font-mono text-[12px] text-muted-foreground">
+                      {rule.name}
+                    </span>
+                    <span className="pointer-events-none absolute left-0 top-full z-10 mt-1 whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-[10px] font-medium text-foreground opacity-0 shadow-md transition-opacity group-hover/rule:opacity-100">
+                      {rule.name}
+                    </span>
+                  </>
+                )}
+              </span>
             </div>
           )
         })}
@@ -120,7 +175,7 @@ export function LiveNetwork({
 
       {/* Footer */}
       <div className="flex items-center border-t border-border px-5 py-2.5">
-        <span className="font-mono text-[11px] text-muted-foreground">buffer: 250 events</span>
+        <span className="font-mono text-[11px] text-muted-foreground">buffer: {feedCap} events</span>
         <span className="ml-auto font-mono text-[11px] text-muted-foreground">
           {feed.length} captured
         </span>

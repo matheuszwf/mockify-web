@@ -30,15 +30,16 @@ function renderFeed(overrides: Partial<Parameters<typeof LiveNetwork>[0]> = {}) 
     setMockedOnly: vi.fn(),
     onClear: vi.fn(),
     onOpenRule: vi.fn(),
+    feedCap: 200,
     ...overrides,
   }
   return { ...render(<LiveNetwork {...props} />), props }
 }
 
 describe('LiveNetwork — column headers', () => {
-  it('renders all 6 column headers', () => {
+  it('renders all 7 column headers including RULE', () => {
     renderFeed()
-    for (const col of ['TIME', 'METHOD', 'URL', 'STATUS', 'LATENCY', 'SOURCE']) {
+    for (const col of ['TIME', 'METHOD', 'URL', 'STATUS', 'LATENCY', 'SOURCE', 'RULE']) {
       expect(screen.getByText(col)).toBeInTheDocument()
     }
   })
@@ -132,5 +133,89 @@ describe('LiveNetwork — event count', () => {
     // feed has 2, shown has 1 (mocked-only active)
     renderFeed({ feed: [ev1, ev2], shown: [ev1], mockedOnly: true })
     expect(screen.getByText('2 events')).toBeInTheDocument()
+  })
+})
+
+describe('LiveNetwork — RULE column (T5)', () => {
+  it('shows the matched rule name when event is mocked with a known ruleId', () => {
+    renderFeed()
+    const matches = screen.getAllByText('Get users')
+    expect(matches.length).toBeGreaterThanOrEqual(1)
+  })
+
+  it('does NOT show a rule name for passthrough rows', () => {
+    const ev = makeEvent({ mock: false, ruleId: undefined })
+    renderFeed({ feed: [ev], shown: [ev] })
+    expect(screen.queryByText('Get users')).not.toBeInTheDocument()
+  })
+
+  it('does NOT show a rule name when ruleId has no match in the rules list', () => {
+    const ev = makeEvent({ mock: true, ruleId: 'unknown' })
+    renderFeed({ feed: [ev], shown: [ev] })
+    expect(screen.queryByText('Get users')).not.toBeInTheDocument()
+  })
+})
+
+describe('LiveNetwork — search field (T6)', () => {
+  it('renders the search input', () => {
+    renderFeed()
+    expect(screen.getByPlaceholderText(/search by url/i)).toBeInTheDocument()
+  })
+
+  it('filters rows by URL (case-insensitive)', () => {
+    const ev = makeEvent({ url: 'https://example.com/api/users' })
+    renderFeed({ feed: [ev], shown: [ev] })
+    fireEvent.change(screen.getByPlaceholderText(/search by url/i), { target: { value: 'API/USERS' } })
+    expect(screen.queryByText(/buffer empty/i)).not.toBeInTheDocument()
+    fireEvent.change(screen.getByPlaceholderText(/search by url/i), { target: { value: 'no-match-xyz' } })
+    expect(screen.getByText(/no events match/i)).toBeInTheDocument()
+  })
+
+  it('filters rows by HTTP method', () => {
+    const ev = makeEvent({ m: 'POST' })
+    renderFeed({ feed: [ev], shown: [ev] })
+    fireEvent.change(screen.getByPlaceholderText(/search by url/i), { target: { value: 'post' } })
+    expect(screen.queryByText(/no events match/i)).not.toBeInTheDocument()
+    fireEvent.change(screen.getByPlaceholderText(/search by url/i), { target: { value: 'delete' } })
+    expect(screen.getByText(/no events match/i)).toBeInTheDocument()
+  })
+
+  it('filters rows by status code', () => {
+    const ev = makeEvent({ s: 404 })
+    renderFeed({ feed: [ev], shown: [ev] })
+    fireEvent.change(screen.getByPlaceholderText(/search by url/i), { target: { value: '404' } })
+    expect(screen.queryByText(/no events match/i)).not.toBeInTheDocument()
+    fireEvent.change(screen.getByPlaceholderText(/search by url/i), { target: { value: '500' } })
+    expect(screen.getByText(/no events match/i)).toBeInTheDocument()
+  })
+
+  it('filters rows by rule name', () => {
+    renderFeed()
+    fireEvent.change(screen.getByPlaceholderText(/search by url/i), { target: { value: 'get users' } })
+    expect(screen.queryByText(/no events match/i)).not.toBeInTheDocument()
+    fireEvent.change(screen.getByPlaceholderText(/search by url/i), { target: { value: 'nonexistent rule' } })
+    expect(screen.getByText(/no events match/i)).toBeInTheDocument()
+  })
+
+  it('shows X button to clear search when query is non-empty', () => {
+    renderFeed()
+    const input = screen.getByPlaceholderText(/search by url/i)
+    fireEvent.change(input, { target: { value: 'test' } })
+    const clearBtn = screen.getByRole('button', { name: /clear search/i })
+    fireEvent.click(clearBtn)
+    expect(input).toHaveValue('')
+  })
+})
+
+describe('LiveNetwork — dynamic footer (T7)', () => {
+  it('footer shows the feedCap prop value', () => {
+    renderFeed({ feedCap: 350 })
+    expect(screen.getByText('buffer: 350 events')).toBeInTheDocument()
+  })
+
+  it('footer does not show the hard-coded 250', () => {
+    renderFeed({ feedCap: 200 })
+    expect(screen.getByText('buffer: 200 events')).toBeInTheDocument()
+    expect(screen.queryByText('buffer: 250 events')).not.toBeInTheDocument()
   })
 })
