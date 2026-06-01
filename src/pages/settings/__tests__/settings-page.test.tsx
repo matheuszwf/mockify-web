@@ -10,8 +10,9 @@ vi.mock('@/components/app-shell/toast', () => ({
 
 vi.mock('@/hooks/use-settings', () => ({
   useSettings: vi.fn(() => ({
-    settings: { intercepting: true, logNetwork: true, countBadge: false },
+    settings: { intercepting: true, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200 },
     update: vi.fn(),
+    loading: false,
   })),
 }))
 
@@ -31,19 +32,19 @@ beforeEach(() => {
 })
 
 describe('SettingsPage', () => {
-  it('renders 2 toggle rows with correct labels', async () => {
+  it('renders 3 toggle rows with correct labels', async () => {
     const { SettingsPage } = await import('@/pages/settings/settings-page')
     render(<SettingsPage />)
     expect(screen.getByText('Global interception')).toBeInTheDocument()
     expect(screen.getByText('Live Network logging')).toBeInTheDocument()
-    expect(screen.queryByText('Count badge on icon')).not.toBeInTheDocument()
+    expect(screen.getByText('Persist network log')).toBeInTheDocument()
   })
 
   it('clicking a switch calls update with the toggled value', async () => {
     const { useSettings } = await import('@/hooks/use-settings')
     const updateMock = vi.fn()
     vi.mocked(useSettings).mockReturnValue({
-      settings: { intercepting: true, logNetwork: true, countBadge: false },
+      settings: { intercepting: true, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200 },
       update: updateMock,
       loading: false,
     })
@@ -52,6 +53,76 @@ describe('SettingsPage', () => {
     const switches = screen.getAllByRole('switch')
     fireEvent.click(switches[0]) // intercepting toggle (true → false)
     expect(updateMock).toHaveBeenCalledWith({ intercepting: false })
+  })
+
+  it('persistLog toggle renders and calls update with toggled value (T8)', async () => {
+    const { useSettings } = await import('@/hooks/use-settings')
+    const updateMock = vi.fn()
+    vi.mocked(useSettings).mockReturnValue({
+      settings: { intercepting: true, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200 },
+      update: updateMock,
+      loading: false,
+    })
+    const { SettingsPage } = await import('@/pages/settings/settings-page')
+    render(<SettingsPage />)
+    const switches = screen.getAllByRole('switch')
+    fireEvent.click(switches[2]) // persistLog: false → true
+    expect(updateMock).toHaveBeenCalledWith({ persistLog: true })
+  })
+
+  it('feedCap number input renders with the current setting value (T9)', async () => {
+    const { SettingsPage } = await import('@/pages/settings/settings-page')
+    render(<SettingsPage />)
+    const input = screen.getByRole('spinbutton')
+    expect(input).toHaveValue(200)
+  })
+
+  it('feedCap input saves on blur and clamps values below 50 to 50 (T9)', async () => {
+    const { useSettings } = await import('@/hooks/use-settings')
+    const updateMock = vi.fn()
+    vi.mocked(useSettings).mockReturnValue({
+      settings: { intercepting: true, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200 },
+      update: updateMock,
+      loading: false,
+    })
+    const { SettingsPage } = await import('@/pages/settings/settings-page')
+    render(<SettingsPage />)
+    const input = screen.getByRole('spinbutton')
+    fireEvent.change(input, { target: { value: '10' } })
+    fireEvent.blur(input)
+    expect(updateMock).toHaveBeenCalledWith({ feedCap: 50 })
+  })
+
+  it('feedCap input clamps values above 500 to 500 on blur (T9)', async () => {
+    const { useSettings } = await import('@/hooks/use-settings')
+    const updateMock = vi.fn()
+    vi.mocked(useSettings).mockReturnValue({
+      settings: { intercepting: true, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200 },
+      update: updateMock,
+      loading: false,
+    })
+    const { SettingsPage } = await import('@/pages/settings/settings-page')
+    render(<SettingsPage />)
+    const input = screen.getByRole('spinbutton')
+    fireEvent.change(input, { target: { value: '999' } })
+    fireEvent.blur(input)
+    expect(updateMock).toHaveBeenCalledWith({ feedCap: 500 })
+  })
+
+  it('feedCap input saves the valid value on blur without clamping (T9)', async () => {
+    const { useSettings } = await import('@/hooks/use-settings')
+    const updateMock = vi.fn()
+    vi.mocked(useSettings).mockReturnValue({
+      settings: { intercepting: true, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200 },
+      update: updateMock,
+      loading: false,
+    })
+    const { SettingsPage } = await import('@/pages/settings/settings-page')
+    render(<SettingsPage />)
+    const input = screen.getByRole('spinbutton')
+    fireEvent.change(input, { target: { value: '300' } })
+    fireEvent.blur(input)
+    expect(updateMock).toHaveBeenCalledWith({ feedCap: 300 })
   })
 
   it('shows a warning toast when intercepting is turned off', async () => {
@@ -65,7 +136,7 @@ describe('SettingsPage', () => {
   it('shows a success toast when intercepting is turned on', async () => {
     const { useSettings } = await import('@/hooks/use-settings')
     vi.mocked(useSettings).mockReturnValue({
-      settings: { intercepting: false, logNetwork: true, countBadge: false },
+      settings: { intercepting: false, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200 },
       update: vi.fn(),
       loading: false,
     })

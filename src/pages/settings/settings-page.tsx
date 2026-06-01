@@ -1,4 +1,4 @@
-import { useRef, type ChangeEvent } from 'react'
+import { useRef, useState, type ChangeEvent } from 'react'
 import { Download, Upload } from 'lucide-react'
 import { APP_VERSION } from '@/lib/version'
 import { useSettings } from '@/hooks/use-settings'
@@ -30,6 +30,14 @@ const ROWS: { key: SettingsKey; title: string; desc: string; msgOn: string; msgO
     msgOff: 'Live Network logging disabled',
     toneOff: 'success',
   },
+  {
+    key: 'persistLog',
+    title: 'Persist network log',
+    desc: 'Keep the Live Network feed across page reloads',
+    msgOn: 'Network log will persist across reloads',
+    msgOff: 'Network log cleared on reload',
+    toneOff: 'success',
+  },
 ]
 
 export function SettingsPage() {
@@ -37,11 +45,19 @@ export function SettingsPage() {
   const { rules, replaceAll } = useRules()
   const { show } = useToastContext()
   const fileInput = useRef<HTMLInputElement>(null)
+  const [capInput, setCapInput] = useState(String(settings.feedCap))
 
   const toggle = (key: SettingsKey, row: typeof ROWS[number]) => {
-    const next = !settings[key]
+    const next = !(settings[key] as boolean)
     update({ [key]: next })
     show(next ? row.msgOn : row.msgOff, next ? 'success' : row.toneOff)
+  }
+
+  const onCapBlur = () => {
+    const parsed = parseInt(capInput, 10)
+    const clamped = isNaN(parsed) ? settings.feedCap : Math.min(500, Math.max(50, parsed))
+    setCapInput(String(clamped))
+    update({ feedCap: clamped })
   }
 
   const onImport = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -65,11 +81,28 @@ export function SettingsPage() {
               <div className="text-xs text-muted-foreground">{row.desc}</div>
             </div>
             <Switch
-              checked={!!settings[row.key]}
+              checked={!!(settings[row.key] as boolean)}
               onCheckedChange={() => toggle(row.key, row)}
             />
           </div>
         ))}
+
+        <div className="flex items-center gap-4 p-4">
+          <div className="flex-1">
+            <div className="text-sm font-medium">Feed size cap</div>
+            <div className="text-xs text-muted-foreground">Max events kept in the Live Network buffer (50–500)</div>
+          </div>
+          <input
+            type="number"
+            min={50}
+            max={500}
+            step={10}
+            value={capInput}
+            onChange={(e) => setCapInput(e.target.value)}
+            onBlur={onCapBlur}
+            className="w-20 rounded-md border border-input bg-input px-2.5 py-1 text-right font-mono text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+          />
+        </div>
       </Card>
 
       <div className="mt-5 flex items-center gap-3">
