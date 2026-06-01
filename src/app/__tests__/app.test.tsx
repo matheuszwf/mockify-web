@@ -34,13 +34,13 @@ describe('App routing', () => {
     expect(await screen.findByText('Live network')).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Settings' }))
-    expect(await screen.findByText(/settings coming soon/i)).toBeInTheDocument()
+    expect(await screen.findByText(/global interception/i)).toBeInTheDocument()
   })
 
   it('starts on the view named in the hash', async () => {
     window.location.hash = '#settings'
     render(<App />)
-    expect(await screen.findByText(/settings coming soon/i)).toBeInTheDocument()
+    expect(await screen.findByText(/global interception/i)).toBeInTheDocument()
   })
 
   it('shows a warning-toned toast when intercepting is paused', async () => {
