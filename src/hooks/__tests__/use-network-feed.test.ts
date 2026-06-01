@@ -32,7 +32,7 @@ function makeEvent(overrides: Partial<NetworkEvent> = {}): NetworkEvent {
 
 function fire(event: NetworkEvent): void {
   act(() => {
-    onMessageListener({ type: 'NETWORK_EVENT', event })
+    onMessageListener({ type: 'FEED_EVENT', event })
   })
 }
 
@@ -65,7 +65,7 @@ describe('useNetworkFeed', () => {
     const { result } = renderHook(() => useNetworkFeed(true))
     act(() => {
       for (let i = 0; i <= FEED_CAP; i++) {
-        onMessageListener({ type: 'NETWORK_EVENT', event: makeEvent({ id: `e${i}` }) })
+        onMessageListener({ type: 'FEED_EVENT', event: makeEvent({ id: `e${i}` }) })
       }
     })
     expect(result.current.events).toHaveLength(FEED_CAP)

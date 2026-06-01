@@ -16,7 +16,7 @@ export function useNetworkFeed(logNetwork: boolean) {
     const onMessage = (msg: unknown) => {
       if (typeof msg !== 'object' || msg === null) return
       const m = msg as { type?: string; event?: NetworkEvent }
-      if (m.type !== 'NETWORK_EVENT' || !m.event) return
+      if (m.type !== 'FEED_EVENT' || !m.event) return
       if (!logNetworkRef.current) return
       setEvents((prev) => [m.event!, ...prev].slice(0, FEED_CAP))
     }

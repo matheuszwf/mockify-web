@@ -128,7 +128,7 @@ describe('relay', () => {
     await fireMessage(mockEvent({ mock: true, ruleId: 'r1' }))
     expect(chrome.runtime.sendMessage).toHaveBeenCalledWith(
       expect.objectContaining({
-        type: 'NETWORK_EVENT',
+        type: 'FEED_EVENT',
         event: expect.objectContaining({
           url: 'https://example.com/api',
           mock: true,
