@@ -63,6 +63,41 @@ describe('matchesUrl — relative path normalization', () => {
   })
 })
 
+describe('matchesUrl — query string stripping', () => {
+  it('exact: pattern without ? matches request that has query string', () => {
+    expect(matchesUrl('/api/users', 'exact', 'https://example.com/api/users?page=1&limit=20')).toBe(true)
+  })
+
+  it('exact: pattern without ? does not match different path even with query', () => {
+    expect(matchesUrl('/api/users', 'exact', 'https://example.com/api/posts?page=1')).toBe(false)
+  })
+
+  it('wildcard: pattern without ? matches request that has query string', () => {
+    expect(matchesUrl('/api/users/*', 'wildcard', 'https://example.com/api/users/123?foo=bar')).toBe(true)
+  })
+
+  it('wildcard: no-* pattern matches request that has query string', () => {
+    expect(matchesUrl('/api/users', 'wildcard', 'https://example.com/api/users?foo=bar')).toBe(true)
+  })
+
+  it('startsWith: pattern without ? matches request that has query string', () => {
+    expect(matchesUrl('/api/', 'startsWith', 'https://example.com/api/users?foo=bar')).toBe(true)
+  })
+
+  it('endsWith: pattern without ? matches request that has query string', () => {
+    expect(matchesUrl('.json', 'endsWith', 'https://example.com/data/file.json?v=2')).toBe(true)
+  })
+
+  it('exact: pattern WITH ? still requires exact query match', () => {
+    expect(matchesUrl('/api/users?page=1', 'exact', 'https://example.com/api/users?page=1')).toBe(true)
+    expect(matchesUrl('/api/users?page=1', 'exact', 'https://example.com/api/users?page=2')).toBe(false)
+  })
+
+  it('exact: full URL pattern without ? matches request with query string', () => {
+    expect(matchesUrl('https://api.example.com/users', 'exact', 'https://api.example.com/users?foo=bar')).toBe(true)
+  })
+})
+
 describe('matchesUrl — empty pattern', () => {
   it('returns false for empty pattern regardless of match type', () => {
     expect(matchesUrl('', 'exact', 'https://example.com/api')).toBe(false)

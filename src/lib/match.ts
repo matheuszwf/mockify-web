@@ -3,7 +3,7 @@ import type { MatchType, Rule } from './types'
 export function matchesUrl(pattern: string, matchType: MatchType, url: string): boolean {
   if (!pattern) return false
 
-  const target = pattern.startsWith('/')
+  const rawTarget = pattern.startsWith('/')
     ? (() => {
         try {
           const u = new URL(url)
@@ -13,6 +13,10 @@ export function matchesUrl(pattern: string, matchType: MatchType, url: string): 
         }
       })()
     : url
+
+  // Strip query string from target when pattern has no query — lets /api/users
+  // match /api/users?page=1 without requiring the user to account for params.
+  const target = pattern.includes('?') ? rawTarget : rawTarget.split('?')[0]
 
   switch (matchType) {
     case 'exact':
