@@ -29,7 +29,7 @@ export function MethodSelect({
         onClick={() => setOpen((o) => !o)}
         onBlur={() => setTimeout(() => setOpen(false), 120)}
         className={cn(
-          'flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-md border px-3 text-sm font-medium',
+          'flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-md border px-3 text-sm font-medium focus:outline-none focus:ring-1 focus:ring-ring',
           METHOD_BORDER[value],
         )}
       >
