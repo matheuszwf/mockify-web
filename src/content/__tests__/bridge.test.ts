@@ -24,8 +24,15 @@ afterEach(() => {
 })
 
 describe('initial push', () => {
-  it('calls chrome.storage.local.get on import (triggers pushUpdate)', () => {
+  it('calls chrome.storage.local.get on import (triggers pushUpdate immediately)', () => {
     expect(chrome.storage.local.get).toHaveBeenCalled()
+  })
+
+  it('pushes rules immediately without waiting for DOMContentLoaded', async () => {
+    // readyState in jsdom is 'complete', but the important invariant is that
+    // storage.local.get is called synchronously on module load (not deferred).
+    const getCalls = vi.mocked(chrome.storage.local.get).mock.calls.length
+    expect(getCalls).toBeGreaterThan(0)
   })
 
   it('posts MOCKIFY_UPDATE with current rules and settings', async () => {

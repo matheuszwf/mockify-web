@@ -25,10 +25,11 @@ function handleWindowMessage(event: MessageEvent): void {
 chrome.storage.onChanged.addListener(handleStorageChange)
 window.addEventListener('message', handleWindowMessage)
 
+// Start the storage read immediately so rules arrive as early as possible.
+// Also re-push after DOM is ready to catch any changes that race with load.
+void pushUpdate()
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', () => void pushUpdate(), { once: true })
-} else {
-  void pushUpdate()
 }
 
 export const _pushUpdate = pushUpdate
