@@ -114,6 +114,9 @@ chrome.runtime.onMessage.addListener(async (msg: unknown, sender: chrome.runtime
   }
 
   if (settings.logNetwork) {
+    const tabUrl = sender.tab?.url ? tryParseOrigin(sender.tab.url) : undefined
+    if (!tabUrl || !settings.enabledOrigins.includes(tabUrl)) return
+
     const networkEvent: NetworkEvent = {
       id: crypto.randomUUID(),
       t: new Date().toTimeString().slice(0, 8),
@@ -124,7 +127,7 @@ chrome.runtime.onMessage.addListener(async (msg: unknown, sender: chrome.runtime
       mock: event.mock,
       ruleId: event.ruleId,
       tabId: sender.tab?.id,
-      tabUrl: sender.tab?.url ? tryParseOrigin(sender.tab.url) : undefined,
+      tabUrl,
     }
     // Fire-and-forget — "Receiving end does not exist" is expected when the
     // panel is not open; swallow it so the service worker does not crash.

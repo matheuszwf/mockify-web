@@ -97,9 +97,21 @@ describe('hits flush', () => {
 
 // ─── relay ────────────────────────────────────────────────────────────────────
 
+const RELAY_ORIGIN = 'http://localhost:3000'
+const RELAY_SENDER = { tab: { id: 7, url: `${RELAY_ORIGIN}/app` } }
+
+async function fireMessageFromTab(event: MockifyEvent): Promise<void> {
+  const result = messageHandler({ type: 'NETWORK_EVENT', event }, RELAY_SENDER, vi.fn())
+  if (result instanceof Promise) await result
+}
+
 describe('relay', () => {
+  beforeEach(async () => {
+    await setSettings({ enabledOrigins: [RELAY_ORIGIN] })
+  })
+
   it('relays enriched NetworkEvent via sendMessage when logNetwork=true', async () => {
-    await fireMessage(mockEvent({ mock: true, ruleId: 'r1' }))
+    await fireMessageFromTab(mockEvent({ mock: true, ruleId: 'r1' }))
     expect(chrome.runtime.sendMessage).toHaveBeenCalledWith(
       expect.objectContaining({
         type: 'FEED_EVENT',
@@ -113,7 +125,7 @@ describe('relay', () => {
   })
 
   it('enriched event includes id and t fields', async () => {
-    await fireMessage(mockEvent())
+    await fireMessageFromTab(mockEvent())
     const call = vi.mocked(chrome.runtime.sendMessage).mock.calls[0]?.[0] as unknown as {
       event: { id?: string; t?: string }
     }
@@ -122,30 +134,35 @@ describe('relay', () => {
   })
 
   it('enriched event includes tabId and tabUrl when sender has a tab', async () => {
-    const senderWithTab = { tab: { id: 7, url: 'http://localhost:3000/app' } }
-    const result = messageHandler({ type: 'NETWORK_EVENT', event: mockEvent() }, senderWithTab, vi.fn())
-    if (result instanceof Promise) await result
+    await fireMessageFromTab(mockEvent())
     const call = vi.mocked(chrome.runtime.sendMessage).mock.calls[0]?.[0] as unknown as {
       event: { tabId?: number; tabUrl?: string }
     }
     expect(call.event.tabId).toBe(7)
-    expect(call.event.tabUrl).toBe('http://localhost:3000')
+    expect(call.event.tabUrl).toBe(RELAY_ORIGIN)
   })
 
-  it('enriched event has tabId and tabUrl undefined when sender has no tab', async () => {
+  it('does NOT relay when sender has no tab (origin cannot be verified)', async () => {
     const result = messageHandler({ type: 'NETWORK_EVENT', event: mockEvent() }, {}, vi.fn())
     if (result instanceof Promise) await result
-    const call = vi.mocked(chrome.runtime.sendMessage).mock.calls[0]?.[0] as unknown as {
-      event: { tabId?: number; tabUrl?: string }
-    }
-    expect(call.event.tabId).toBeUndefined()
-    expect(call.event.tabUrl).toBeUndefined()
+    expect(chrome.runtime.sendMessage).not.toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'FEED_EVENT' }),
+    )
+  })
+
+  it('does NOT relay when origin is not in enabledOrigins', async () => {
+    await setSettings({ enabledOrigins: [] })
+    vi.mocked(chrome.runtime.sendMessage).mockClear()
+    await fireMessageFromTab(mockEvent())
+    expect(chrome.runtime.sendMessage).not.toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'FEED_EVENT' }),
+    )
   })
 
   it('does NOT relay when logNetwork=false', async () => {
-    await setSettings({ logNetwork: false })
+    await setSettings({ logNetwork: false, enabledOrigins: [RELAY_ORIGIN] })
     vi.mocked(chrome.runtime.sendMessage).mockClear()
-    await fireMessage(mockEvent())
+    await fireMessageFromTab(mockEvent())
     expect(chrome.runtime.sendMessage).not.toHaveBeenCalled()
   })
 })
@@ -154,14 +171,15 @@ describe('relay', () => {
 
 describe('settings cache', () => {
   it('refreshes cache after settings change in storage', async () => {
+    await setSettings({ enabledOrigins: [RELAY_ORIGIN] })
     // Start with logNetwork=true, relay fires
-    await fireMessage(mockEvent({ mock: true }))
+    await fireMessageFromTab(mockEvent({ mock: true }))
     expect(chrome.runtime.sendMessage).toHaveBeenCalled()
 
     // Turn off logNetwork — cache must refresh
     await setSettings({ logNetwork: false })
     vi.mocked(chrome.runtime.sendMessage).mockClear()
-    await fireMessage(mockEvent({ mock: true }))
+    await fireMessageFromTab(mockEvent({ mock: true }))
     expect(chrome.runtime.sendMessage).not.toHaveBeenCalled()
   })
 })
