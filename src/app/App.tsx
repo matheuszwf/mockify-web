@@ -52,7 +52,7 @@ function AppShell() {
   }
 
   const badge = nav === 'rules' ? {
-    hits: rules.reduce((s, r) => s + r.hits, 0),
+    hits: feed.events.filter((e) => e.mock).length,
     rules: rules.length,
     active: rules.filter((r) => r.on).length,
   } : null
