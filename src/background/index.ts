@@ -83,7 +83,9 @@ chrome.runtime.onMessage.addListener(async (msg: unknown): Promise<void> => {
       mock: event.mock,
       ruleId: event.ruleId,
     }
-    await chrome.runtime.sendMessage({ type: 'FEED_EVENT', event: networkEvent })
+    // Fire-and-forget — "Receiving end does not exist" is expected when the
+    // panel is not open; swallow it so the service worker does not crash.
+    chrome.runtime.sendMessage({ type: 'FEED_EVENT', event: networkEvent }).catch(() => {})
   }
 })
 

@@ -19,7 +19,7 @@ function handleWindowMessage(event: MessageEvent): void {
   if (event.data?.source !== 'mockify-main') return
   if (event.data?.type !== 'MOCKIFY_EVENT') return
   const msg: MockifyRuntimeMessage = { type: 'NETWORK_EVENT', event: event.data.event }
-  void chrome.runtime.sendMessage(msg)
+  chrome.runtime.sendMessage(msg).catch(() => {})
 }
 
 chrome.storage.onChanged.addListener(handleStorageChange)
