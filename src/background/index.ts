@@ -5,7 +5,6 @@ import type { MockifyEvent } from '@/lib/messages'
 const DEBOUNCE_MS = 100
 
 let cachedSettings: Settings | null = null
-let interceptCount = 0
 const pendingHits = new Map<string, number>()
 let flushTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -39,13 +38,6 @@ async function flush(): Promise<void> {
   if (changed) await setRules(rules)
 }
 
-async function initBadge(): Promise<void> {
-  const settings = await getOrCacheSettings()
-  if (!settings.countBadge) {
-    await chrome.action.setBadgeText({ text: '' })
-  }
-}
-
 chrome.storage.onChanged.addListener((changes) => {
   if ('settings' in changes) {
     cachedSettings = null
@@ -66,12 +58,6 @@ chrome.runtime.onMessage.addListener(async (msg: unknown): Promise<void> => {
     scheduleFlush()
   }
 
-  if (settings.countBadge) {
-    interceptCount += 1
-    await chrome.action.setBadgeText({ text: String(interceptCount) })
-    await chrome.action.setBadgeBackgroundColor({ color: '#22c55e' })
-  }
-
   if (settings.logNetwork) {
     const networkEvent: NetworkEvent = {
       id: crypto.randomUUID(),
@@ -87,14 +73,6 @@ chrome.runtime.onMessage.addListener(async (msg: unknown): Promise<void> => {
     // panel is not open; swallow it so the service worker does not crash.
     chrome.runtime.sendMessage({ type: 'FEED_EVENT', event: networkEvent }).catch(() => {})
   }
-})
-
-chrome.runtime.onInstalled.addListener(() => {
-  void initBadge()
-})
-
-chrome.runtime.onStartup.addListener(() => {
-  void initBadge()
 })
 
 chrome.action.onClicked.addListener(() => {

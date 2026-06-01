@@ -13,7 +13,6 @@ type SettingsKey = keyof Settings
 const ROWS: { key: SettingsKey; title: string; desc: string }[] = [
   { key: 'intercepting', title: 'Global interception', desc: 'Toggle Mockify on every tab' },
   { key: 'logNetwork', title: 'Live Network logging', desc: 'Record traffic into the Live Network feed' },
-  { key: 'countBadge', title: 'Count badge on icon', desc: 'Shows intercept count on the extension icon' },
 ]
 
 export function SettingsPage() {

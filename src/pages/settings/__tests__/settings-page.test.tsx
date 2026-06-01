@@ -25,12 +25,12 @@ beforeEach(() => {
 })
 
 describe('SettingsPage', () => {
-  it('renders all 3 toggle rows with correct labels', async () => {
+  it('renders 2 toggle rows with correct labels', async () => {
     const { SettingsPage } = await import('@/pages/settings/settings-page')
     render(<SettingsPage />)
     expect(screen.getByText('Global interception')).toBeInTheDocument()
     expect(screen.getByText('Live Network logging')).toBeInTheDocument()
-    expect(screen.getByText('Count badge on icon')).toBeInTheDocument()
+    expect(screen.queryByText('Count badge on icon')).not.toBeInTheDocument()
   })
 
   it('clicking a switch calls update with the toggled value', async () => {

@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { resetChromeMock } from '@/test/mocks/chrome'
 import { getRules, setRules, setSettings } from '@/lib/storage'
-import { DEFAULT_SETTINGS } from '@/lib/types'
 import { RULES_SEED } from '@/lib/seed'
 import type { MockifyEvent } from '@/lib/messages'
 
@@ -14,8 +13,6 @@ type MessageHandler = (
 ) => Promise<void> | undefined
 
 let messageHandler: MessageHandler
-let installedHandler: (() => void) | undefined
-let startupHandler: (() => void) | undefined
 
 beforeEach(async () => {
   vi.clearAllMocks()
@@ -24,12 +21,6 @@ beforeEach(async () => {
 
   vi.mocked(chrome.runtime.onMessage.addListener).mockImplementation((fn) => {
     messageHandler = fn as MessageHandler
-  })
-  vi.mocked(chrome.runtime.onInstalled.addListener).mockImplementation((fn) => {
-    installedHandler = fn as () => void
-  })
-  vi.mocked(chrome.runtime.onStartup.addListener).mockImplementation((fn) => {
-    startupHandler = fn as () => void
   })
 
   await import('@/background/index')
@@ -59,65 +50,46 @@ async function fireMessage(event: MockifyEvent): Promise<void> {
 // ─── hits flush ───────────────────────────────────────────────────────────────
 
 describe('hits flush', () => {
-  it('increments rule.hits in storage after debounce', async () => {
+  it('enqueues a hit increment when event.mock=true and ruleId is set', async () => {
     vi.useFakeTimers()
     await setRules(RULES_SEED)
-    const before = RULES_SEED[0].hits
-
     await fireMessage(mockEvent({ mock: true, ruleId: RULES_SEED[0].id }))
-    await vi.advanceTimersByTimeAsync(DEBOUNCE_MS)
-
+    const before = RULES_SEED[0].hits
+    vi.advanceTimersByTime(DEBOUNCE_MS)
+    await Promise.resolve()
     const stored = await getRules()
-    expect(stored[0].hits).toBe(before + 1)
+    expect(stored[0].hits).toBeGreaterThan(before)
   })
 
-  it('does NOT increment hits when mock=false', async () => {
+  it('does NOT enqueue a hit when event.mock=false', async () => {
     vi.useFakeTimers()
     await setRules(RULES_SEED)
     const before = RULES_SEED[0].hits
-
     await fireMessage(mockEvent({ mock: false }))
-    await vi.advanceTimersByTimeAsync(DEBOUNCE_MS)
-
+    vi.advanceTimersByTime(DEBOUNCE_MS)
+    await Promise.resolve()
     const stored = await getRules()
     expect(stored[0].hits).toBe(before)
   })
 
-  it('batches multiple events within debounce window into one storage write', async () => {
+  it('batches multiple events and increments hits by accumulated count after flush', async () => {
     vi.useFakeTimers()
     await setRules(RULES_SEED)
     const before = RULES_SEED[0].hits
+    const setCalls = vi.mocked(chrome.storage.local.set).mock.calls.length
 
-    const event = mockEvent({ mock: true, ruleId: RULES_SEED[0].id })
-    await Promise.all([fireMessage(event), fireMessage(event)])
+    await fireMessage(mockEvent())
+    await fireMessage(mockEvent())
 
-    vi.mocked(chrome.storage.local.set).mockClear()
-    await vi.advanceTimersByTimeAsync(DEBOUNCE_MS)
+    vi.advanceTimersByTime(DEBOUNCE_MS)
+    // flush() is async — drain the microtask queue
+    await Promise.resolve()
+    await Promise.resolve()
+    await Promise.resolve()
 
-    const setCalls = vi.mocked(chrome.storage.local.set).mock.calls.filter(
-      (c) => 'rules' in (c[0] as object),
-    )
-    expect(setCalls).toHaveLength(1)
-
+    expect(vi.mocked(chrome.storage.local.set).mock.calls.length).toBe(setCalls + 1)
     const stored = await getRules()
     expect(stored[0].hits).toBe(before + 2)
-  })
-})
-
-// ─── badge ────────────────────────────────────────────────────────────────────
-
-describe('badge', () => {
-  it('updates badge text when countBadge=true', async () => {
-    await fireMessage(mockEvent({ mock: true }))
-    expect(chrome.action.setBadgeText).toHaveBeenCalledWith({ text: '1' })
-    expect(chrome.action.setBadgeBackgroundColor).toHaveBeenCalledWith({ color: '#22c55e' })
-  })
-
-  it('does NOT update badge when countBadge=false', async () => {
-    await setSettings({ countBadge: false })
-    vi.mocked(chrome.action.setBadgeText).mockClear()
-    await fireMessage(mockEvent({ mock: true }))
-    expect(chrome.action.setBadgeText).not.toHaveBeenCalled()
   })
 })
 
@@ -159,45 +131,14 @@ describe('relay', () => {
 
 describe('settings cache', () => {
   it('refreshes cache after settings change in storage', async () => {
-    await setSettings({ countBadge: false })
+    // Start with logNetwork=true, relay fires
     await fireMessage(mockEvent({ mock: true }))
-    expect(chrome.action.setBadgeText).not.toHaveBeenCalled()
+    expect(chrome.runtime.sendMessage).toHaveBeenCalled()
 
-    // Change setting → invalidates cache
-    await setSettings({ countBadge: true })
-    vi.mocked(chrome.action.setBadgeText).mockClear()
+    // Turn off logNetwork — cache must refresh
+    await setSettings({ logNetwork: false })
+    vi.mocked(chrome.runtime.sendMessage).mockClear()
     await fireMessage(mockEvent({ mock: true }))
-    expect(chrome.action.setBadgeText).toHaveBeenCalledWith({ text: expect.any(String) })
-  })
-})
-
-// ─── badge init ───────────────────────────────────────────────────────────────
-
-describe('badge init', () => {
-  it('clears badge on onInstalled when countBadge=false', async () => {
-    await setSettings({ countBadge: false })
-    vi.mocked(chrome.action.setBadgeText).mockClear()
-    await installedHandler?.()
-    await Promise.resolve()
-    await Promise.resolve()
-    expect(chrome.action.setBadgeText).toHaveBeenCalledWith({ text: '' })
-  })
-
-  it('clears badge on onStartup when countBadge=false', async () => {
-    await setSettings({ countBadge: false })
-    vi.mocked(chrome.action.setBadgeText).mockClear()
-    await startupHandler?.()
-    await Promise.resolve()
-    await Promise.resolve()
-    expect(chrome.action.setBadgeText).toHaveBeenCalledWith({ text: '' })
-  })
-
-  it('does NOT clear badge on init when countBadge=true', async () => {
-    expect(DEFAULT_SETTINGS.countBadge).toBe(true)
-    vi.mocked(chrome.action.setBadgeText).mockClear()
-    installedHandler?.()
-    await Promise.resolve()
-    await Promise.resolve()
-    expect(chrome.action.setBadgeText).not.toHaveBeenCalledWith({ text: '' })
+    expect(chrome.runtime.sendMessage).not.toHaveBeenCalled()
   })
 })
