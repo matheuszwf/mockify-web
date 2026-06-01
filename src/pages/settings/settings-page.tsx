@@ -1,5 +1,6 @@
 import { useRef, type ChangeEvent } from 'react'
 import { Download, Upload } from 'lucide-react'
+import { APP_VERSION } from '@/lib/version'
 import { useSettings } from '@/hooks/use-settings'
 import { useRules } from '@/hooks/use-rules'
 import { useToastContext } from '@/components/app-shell/toast'
@@ -85,7 +86,7 @@ export function SettingsPage() {
           className="hidden"
           onChange={onImport}
         />
-        <span className="ml-auto font-mono text-xs text-muted-foreground">Mockify Web v0.1.0</span>
+        <span className="ml-auto font-mono text-xs text-muted-foreground">Mockify Web v{APP_VERSION}</span>
       </div>
     </div>
   )
