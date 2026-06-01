@@ -67,6 +67,8 @@ export interface NetworkEvent {
   url: string
   mock: boolean
   ruleId?: string
+  tabId?: number
+  tabUrl?: string
 }
 
 /**

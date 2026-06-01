@@ -121,6 +121,27 @@ describe('relay', () => {
     expect(typeof call.event.t).toBe('string')
   })
 
+  it('enriched event includes tabId and tabUrl when sender has a tab', async () => {
+    const senderWithTab = { tab: { id: 7, url: 'http://localhost:3000/app' } }
+    const result = messageHandler({ type: 'NETWORK_EVENT', event: mockEvent() }, senderWithTab, vi.fn())
+    if (result instanceof Promise) await result
+    const call = vi.mocked(chrome.runtime.sendMessage).mock.calls[0]?.[0] as unknown as {
+      event: { tabId?: number; tabUrl?: string }
+    }
+    expect(call.event.tabId).toBe(7)
+    expect(call.event.tabUrl).toBe('http://localhost:3000')
+  })
+
+  it('enriched event has tabId and tabUrl undefined when sender has no tab', async () => {
+    const result = messageHandler({ type: 'NETWORK_EVENT', event: mockEvent() }, {}, vi.fn())
+    if (result instanceof Promise) await result
+    const call = vi.mocked(chrome.runtime.sendMessage).mock.calls[0]?.[0] as unknown as {
+      event: { tabId?: number; tabUrl?: string }
+    }
+    expect(call.event.tabId).toBeUndefined()
+    expect(call.event.tabUrl).toBeUndefined()
+  })
+
   it('does NOT relay when logNetwork=false', async () => {
     await setSettings({ logNetwork: false })
     vi.mocked(chrome.runtime.sendMessage).mockClear()

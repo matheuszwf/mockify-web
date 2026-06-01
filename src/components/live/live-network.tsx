@@ -30,11 +30,29 @@ export function LiveNetwork({
   feedCap,
 }: LiveNetworkProps) {
   const [query, setQuery] = useState('')
+  const [originFilter, setOriginFilter] = useState('all')
 
   const ruleMap = useMemo(() => new Map(rules.map((r) => [r.id, r])), [rules])
 
+  // Derive unique origins from the full feed buffer for the filter dropdown.
+  const uniqueOrigins = useMemo(() => {
+    const seen = new Set<string>()
+    for (const ev of feed) {
+      if (ev.tabUrl) seen.add(ev.tabUrl)
+    }
+    return Array.from(seen).sort()
+  }, [feed])
+
+  // When the feed is cleared the origin filter resets.
+  useMemo(() => {
+    if (feed.length === 0) setOriginFilter('all')
+  }, [feed.length])
+
+  const afterOriginFilter =
+    originFilter === 'all' ? shown : shown.filter((ev) => ev.tabUrl === originFilter)
+
   const filtered = query
-    ? shown.filter((ev) => {
+    ? afterOriginFilter.filter((ev) => {
         const rule = ev.mock && ev.ruleId ? (ruleMap.get(ev.ruleId) ?? null) : null
         const q = query.toLowerCase()
         return (
@@ -44,7 +62,7 @@ export function LiveNetwork({
           (rule?.name.toLowerCase().includes(q) ?? false)
         )
       })
-    : shown
+    : afterOriginFilter
 
   return (
     <Card className="overflow-hidden">
@@ -52,6 +70,18 @@ export function LiveNetwork({
       <div className="flex items-center gap-2.5 border-b border-border px-5 py-3.5">
         <Activity className="h-4 w-4 text-primary" />
         <span className="text-sm font-semibold">Live network</span>
+
+        {/* Origin filter */}
+        <select
+          value={originFilter}
+          onChange={(e) => setOriginFilter(e.target.value)}
+          className="ml-2 rounded-md border border-border bg-background px-2 py-1 font-mono text-[12px] text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        >
+          <option value="all">All origins</option>
+          {uniqueOrigins.map((o) => (
+            <option key={o} value={o}>{o}</option>
+          ))}
+        </select>
 
         {/* Inline search */}
         <div className="relative ml-2 flex items-center">

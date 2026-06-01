@@ -99,7 +99,7 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   })
 })
 
-chrome.runtime.onMessage.addListener(async (msg: unknown): Promise<void> => {
+chrome.runtime.onMessage.addListener(async (msg: unknown, sender: chrome.runtime.MessageSender): Promise<void> => {
   if (typeof msg !== 'object' || msg === null) return
   const m = msg as { type?: string; event?: MockifyEvent }
   if (m.type !== 'NETWORK_EVENT' || !m.event) return
@@ -123,6 +123,8 @@ chrome.runtime.onMessage.addListener(async (msg: unknown): Promise<void> => {
       url: event.url,
       mock: event.mock,
       ruleId: event.ruleId,
+      tabId: sender.tab?.id,
+      tabUrl: sender.tab?.url ? tryParseOrigin(sender.tab.url) : undefined,
     }
     // Fire-and-forget — "Receiving end does not exist" is expected when the
     // panel is not open; swallow it so the service worker does not crash.
