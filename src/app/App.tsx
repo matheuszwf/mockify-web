@@ -6,6 +6,7 @@ import { LivePage } from '@/pages/live/live-page'
 import { SettingsPage } from '@/pages/settings/settings-page'
 import { ToastProvider, useToastContext } from '@/components/app-shell/toast'
 import { useSettings } from '@/hooks/use-settings'
+import { useNetworkFeed } from '@/hooks/use-network-feed'
 
 const TITLE: Record<NavKey, string> = {
   rules: 'Rules',
@@ -32,6 +33,8 @@ function AppShell() {
   const [pendingRule, setPendingRule] = useState<string | null>(null)
   const { settings, update } = useSettings()
   const { show } = useToastContext()
+  // Lifted here so the buffer survives navigation between tabs.
+  const feed = useNetworkFeed(settings.logNetwork)
   const intercepting = settings.intercepting
   const setIntercepting = (v: boolean) => {
     update({ intercepting: v })
@@ -54,9 +57,7 @@ function AppShell() {
               onRuleOpened={() => setPendingRule(null)}
             />
           )}
-          {nav === 'live' && (
-            <LivePage logNetwork={settings.logNetwork} onOpenRule={onOpenRule} />
-          )}
+          {nav === 'live' && <LivePage feed={feed} onOpenRule={onOpenRule} />}
           {nav === 'settings' && <SettingsPage />}
         </div>
       </div>

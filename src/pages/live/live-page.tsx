@@ -1,23 +1,22 @@
 import { useRules } from '@/hooks/use-rules'
-import { useNetworkFeed } from '@/hooks/use-network-feed'
+import type { useNetworkFeed } from '@/hooks/use-network-feed'
 import { LiveNetwork } from '@/components/live/live-network'
 
 interface LivePageProps {
-  logNetwork: boolean
+  feed: ReturnType<typeof useNetworkFeed>
   onOpenRule: (id: string) => void
 }
 
-export function LivePage({ logNetwork, onOpenRule }: LivePageProps) {
+export function LivePage({ feed, onOpenRule }: LivePageProps) {
   const { rules } = useRules()
-  const { events, shown, mockedOnly, setMockedOnly, clear } = useNetworkFeed(logNetwork)
   return (
     <LiveNetwork
-      feed={events}
-      shown={shown}
+      feed={feed.events}
+      shown={feed.shown}
       rules={rules}
-      mockedOnly={mockedOnly}
-      setMockedOnly={setMockedOnly}
-      onClear={clear}
+      mockedOnly={feed.mockedOnly}
+      setMockedOnly={feed.setMockedOnly}
+      onClear={feed.clear}
       onOpenRule={onOpenRule}
     />
   )
