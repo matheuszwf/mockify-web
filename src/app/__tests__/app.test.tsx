@@ -23,24 +23,24 @@ describe('initialNav', () => {
 })
 
 describe('App routing', () => {
-  it('renders the Rules view (Hero) by default', () => {
+  it('renders the Rules view (Hero) by default', async () => {
     render(<App />)
-    expect(screen.getByRole('heading', { name: /intercept any request/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /intercept any request/i })).toBeInTheDocument()
   })
 
   it('switches views when a nav item is clicked', async () => {
     render(<App />)
     await userEvent.click(screen.getByRole('button', { name: 'Live Network' }))
-    expect(screen.getByText('Live network')).toBeInTheDocument()
+    expect(await screen.findByText('Live network')).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Settings' }))
-    expect(screen.getByText(/settings coming soon/i)).toBeInTheDocument()
+    expect(await screen.findByText(/settings coming soon/i)).toBeInTheDocument()
   })
 
-  it('starts on the view named in the hash', () => {
+  it('starts on the view named in the hash', async () => {
     window.location.hash = '#settings'
     render(<App />)
-    expect(screen.getByText(/settings coming soon/i)).toBeInTheDocument()
+    expect(await screen.findByText(/settings coming soon/i)).toBeInTheDocument()
   })
 
   it('shows a warning-toned toast when intercepting is paused', async () => {
