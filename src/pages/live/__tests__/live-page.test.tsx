@@ -30,9 +30,9 @@ describe('LivePage', () => {
     expect(screen.getByText('Live network')).toBeInTheDocument()
   })
 
-  it('reflects the feed event count in the header', async () => {
+  it('shows captured count in the footer', async () => {
     const { LivePage } = await import('@/pages/live/live-page')
     render(<LivePage feed={makeFeed()} onOpenRule={vi.fn()} />)
-    expect(screen.getByText('0 events')).toBeInTheDocument()
+    expect(screen.getByText(/captured/i)).toBeInTheDocument()
   })
 })

@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/card'
 import { MethodBadge } from '@/components/rules/method-badge'
 import { StatusBadge } from '@/components/rules/status-badge'
 
-const COLS = 'grid-cols-[84px_60px_minmax(0,1fr)_60px_72px_92px_120px] gap-x-4'
+const COLS = 'grid-cols-[84px_60px_minmax(0,1fr)_60px_72px_92px] gap-x-4'
 
 interface LiveNetworkProps {
   feed: NetworkEvent[]
@@ -52,7 +52,6 @@ export function LiveNetwork({
       <div className="flex items-center gap-2.5 border-b border-border px-5 py-3.5">
         <Activity className="h-4 w-4 text-primary" />
         <span className="text-sm font-semibold">Live network</span>
-        <span className="font-mono text-[11px] text-muted-foreground">{feed.length} events</span>
 
         {/* Inline search */}
         <div className="relative ml-2 flex items-center">
@@ -61,8 +60,8 @@ export function LiveNetwork({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by URL, method, status, rule…"
-            className="h-7 w-56 rounded-md border border-border bg-input pl-7 pr-6 font-mono text-[12px] text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-ring"
+            placeholder="Search rule"
+            className="h-7 w-48 rounded-md border border-border bg-input pl-7 pr-6 font-mono text-[12px] text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           />
           {query && (
             <button
@@ -102,7 +101,6 @@ export function LiveNetwork({
         <div>STATUS</div>
         <div>LATENCY</div>
         <div>SOURCE</div>
-        <div>RULE</div>
       </div>
 
       {/* Rows */}
@@ -121,7 +119,10 @@ export function LiveNetwork({
               <span className="flex min-w-0 items-center gap-2">
                 <span className="truncate font-mono text-[13px] text-foreground/90">{ev.url}</span>
                 {rule && (
-                  <span className="group/tt relative inline-flex shrink-0">
+                  <span className="group/tt relative inline-flex shrink-0 items-center gap-1">
+                    <span className="max-w-[80px] truncate font-mono text-[11px] text-muted-foreground">
+                      {rule.name}
+                    </span>
                     <button
                       onClick={() => onOpenRule(rule.id)}
                       aria-label="Go to rule"
@@ -154,18 +155,6 @@ export function LiveNetwork({
                   <span className="inline-flex items-center rounded-md border border-border px-1.5 py-0 text-[10px] leading-tight text-muted-foreground">
                     PASS
                   </span>
-                )}
-              </span>
-              <span className="group/rule relative min-w-0">
-                {rule && (
-                  <>
-                    <span className="block max-w-[120px] truncate font-mono text-[12px] text-muted-foreground">
-                      {rule.name}
-                    </span>
-                    <span className="pointer-events-none absolute left-0 top-full z-10 mt-1 whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-[10px] font-medium text-foreground opacity-0 shadow-md transition-opacity group-hover/rule:opacity-100">
-                      {rule.name}
-                    </span>
-                  </>
                 )}
               </span>
             </div>
