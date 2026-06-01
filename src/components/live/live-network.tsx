@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react'
-import { Activity, Filter, Link, Search, Trash2, X, Zap } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { Activity, Check, ChevronDown, Filter, Link, Search, Trash2, X, Zap } from 'lucide-react'
 import type { NetworkEvent, Rule } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { Card } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
 import { MethodBadge } from '@/components/rules/method-badge'
 import { StatusBadge } from '@/components/rules/status-badge'
 
@@ -31,6 +32,7 @@ export function LiveNetwork({
 }: LiveNetworkProps) {
   const [query, setQuery] = useState('')
   const [originFilter, setOriginFilter] = useState('all')
+  const [originOpen, setOriginOpen] = useState(false)
 
   const ruleMap = useMemo(() => new Map(rules.map((r) => [r.id, r])), [rules])
 
@@ -44,7 +46,7 @@ export function LiveNetwork({
   }, [feed])
 
   // When the feed is cleared the origin filter resets.
-  useMemo(() => {
+  useEffect(() => {
     if (feed.length === 0) setOriginFilter('all')
   }, [feed.length])
 
@@ -71,27 +73,14 @@ export function LiveNetwork({
         <Activity className="h-4 w-4 text-primary" />
         <span className="text-sm font-semibold">Live network</span>
 
-        {/* Origin filter */}
-        <select
-          value={originFilter}
-          onChange={(e) => setOriginFilter(e.target.value)}
-          className="ml-2 rounded-md border border-border bg-background px-2 py-1 font-mono text-[12px] text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-        >
-          <option value="all">All origins</option>
-          {uniqueOrigins.map((o) => (
-            <option key={o} value={o}>{o}</option>
-          ))}
-        </select>
-
         {/* Inline search */}
         <div className="relative ml-2 flex items-center">
           <Search className="pointer-events-none absolute left-2 h-3.5 w-3.5 text-muted-foreground" />
-          <input
-            type="text"
+          <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search rule"
-            className="h-9 w-48 rounded-md border border-border bg-background pl-7 pr-6 font-mono text-[12px] text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            className="w-48 pl-7 pr-6 font-mono text-[12px] placeholder:text-muted-foreground/60"
           />
           {query && (
             <button
@@ -101,6 +90,37 @@ export function LiveNetwork({
             >
               <X className="h-3 w-3" />
             </button>
+          )}
+        </div>
+
+        {/* Origin filter */}
+        <div className="relative ml-2">
+          <button
+            type="button"
+            onClick={() => setOriginOpen((o) => !o)}
+            onBlur={() => setTimeout(() => setOriginOpen(false), 120)}
+            className="flex h-9 min-w-[160px] cursor-pointer items-center justify-between gap-2 rounded-md border border-input bg-transparent px-3 font-mono text-[12px] shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
+          >
+            <span className="truncate">{originFilter === 'all' ? 'All origins' : originFilter}</span>
+            <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-70" />
+          </button>
+          {originOpen && (
+            <div className="absolute left-0 top-11 z-30 min-w-full overflow-hidden rounded-md border border-border bg-popover p-1 shadow-xl">
+              {(['all', ...uniqueOrigins] as const).map((o) => (
+                <button
+                  key={o}
+                  type="button"
+                  onMouseDown={() => { setOriginFilter(o); setOriginOpen(false) }}
+                  className={cn(
+                    'flex w-full cursor-pointer items-center justify-between rounded px-2 py-1.5 text-left font-mono text-[12px] hover:bg-accent',
+                    o === originFilter && 'text-primary',
+                  )}
+                >
+                  {o === 'all' ? 'All origins' : o}
+                  {o === originFilter && <Check className="h-3.5 w-3.5 shrink-0" />}
+                </button>
+              ))}
+            </div>
           )}
         </div>
 
