@@ -1,4 +1,5 @@
 import { useRules } from '@/hooks/use-rules'
+import { useSettings } from '@/hooks/use-settings'
 import type { useNetworkFeed } from '@/hooks/use-network-feed'
 import { LiveNetwork } from '@/components/live/live-network'
 
@@ -9,6 +10,7 @@ interface LivePageProps {
 
 export function LivePage({ feed, onOpenRule }: LivePageProps) {
   const { rules } = useRules()
+  const { settings } = useSettings()
   return (
     <LiveNetwork
       feed={feed.events}
@@ -18,6 +20,7 @@ export function LivePage({ feed, onOpenRule }: LivePageProps) {
       setMockedOnly={feed.setMockedOnly}
       onClear={feed.clear}
       onOpenRule={onOpenRule}
+      feedCap={settings.feedCap}
     />
   )
 }
