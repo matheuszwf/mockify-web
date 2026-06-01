@@ -71,10 +71,20 @@ export const chromeMock = {
   },
   tabs: {
     create: vi.fn(),
+    query: vi.fn(() => Promise.resolve([])),
+    onActivated: {
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+    },
+    onUpdated: {
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+    },
   },
   action: {
     setBadgeText: vi.fn(() => Promise.resolve()),
     setBadgeBackgroundColor: vi.fn(() => Promise.resolve()),
+    setIcon: vi.fn(() => Promise.resolve()),
     onClicked: {
       addListener: vi.fn(),
     },

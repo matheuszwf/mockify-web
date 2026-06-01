@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { resetChromeMock } from '@/test/mocks/chrome'
 import { getRules, setRules, setSettings } from '@/lib/storage'
-import { createRule } from '@/lib/types'
+import { createRule, DEFAULT_SETTINGS } from '@/lib/types'
 import type { MockifyEvent } from '@/lib/messages'
 
 const TEST_RULE = { ...createRule('r1'), hits: 0 }
@@ -142,5 +142,60 @@ describe('settings cache', () => {
     vi.mocked(chrome.runtime.sendMessage).mockClear()
     await fireMessage(mockEvent({ mock: true }))
     expect(chrome.runtime.sendMessage).not.toHaveBeenCalled()
+  })
+})
+
+// ─── updateTabIcon ────────────────────────────────────────────────────────────
+
+describe('updateTabIcon', () => {
+  const BASE_SETTINGS = { ...DEFAULT_SETTINGS, enabledOrigins: [] }
+  let mod: typeof import('@/background/index')
+
+  beforeEach(async () => {
+    vi.resetModules()
+    vi.mocked(chrome.runtime.onMessage.addListener).mockImplementation((fn) => {
+      messageHandler = fn as MessageHandler
+    })
+    mod = await import('@/background/index')
+  })
+
+  it('sets green badge background when origin is active', () => {
+    vi.mocked(chrome.action.setBadgeBackgroundColor).mockClear()
+    mod._updateTabIcon(42, 'http://localhost:3000/', {
+      ...BASE_SETTINGS,
+      intercepting: true,
+      enabledOrigins: ['http://localhost:3000'],
+    })
+    expect(chrome.action.setBadgeBackgroundColor).toHaveBeenCalledWith(
+      expect.objectContaining({ color: '#22c55e', tabId: 42 }),
+    )
+  })
+
+  it('sets amber badge background when intercepting is off (paused)', () => {
+    vi.mocked(chrome.action.setBadgeBackgroundColor).mockClear()
+    mod._updateTabIcon(42, 'http://localhost:3000/', {
+      ...BASE_SETTINGS,
+      intercepting: false,
+      enabledOrigins: ['http://localhost:3000'],
+    })
+    expect(chrome.action.setBadgeBackgroundColor).toHaveBeenCalledWith(
+      expect.objectContaining({ color: '#f59e0b', tabId: 42 }),
+    )
+  })
+
+  it('sets grey badge background when origin is not in enabledOrigins', () => {
+    vi.mocked(chrome.action.setBadgeBackgroundColor).mockClear()
+    mod._updateTabIcon(42, 'http://localhost:3000/', {
+      ...BASE_SETTINGS,
+      intercepting: true,
+      enabledOrigins: [],
+    })
+    expect(chrome.action.setBadgeBackgroundColor).toHaveBeenCalledWith(
+      expect.objectContaining({ color: '#6b7280', tabId: 42 }),
+    )
+  })
+
+  it('does not register chrome.action.onClicked (popup replaces it)', () => {
+    expect(chrome.action.onClicked.addListener).not.toHaveBeenCalled()
   })
 })
