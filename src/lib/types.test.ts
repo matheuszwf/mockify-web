@@ -41,16 +41,20 @@ describe('MATCH_PLACEHOLDER', () => {
 })
 
 describe('DEFAULT_SETTINGS', () => {
-  it('exposes exactly the 3 in-scope flags, all enabled', () => {
+  it('exposes all 5 settings with correct defaults', () => {
     expect(DEFAULT_SETTINGS).toEqual({
       intercepting: true,
       logNetwork: true,
       countBadge: true,
+      persistLog: false,
+      feedCap: 200,
     })
     expect(Object.keys(DEFAULT_SETTINGS).sort()).toEqual<(keyof Settings)[]>([
       'countBadge',
+      'feedCap',
       'intercepting',
       'logNetwork',
+      'persistLog',
     ])
   })
 })

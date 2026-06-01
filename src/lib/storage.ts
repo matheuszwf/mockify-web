@@ -1,4 +1,4 @@
-import type { Rule, Settings } from './types'
+import type { NetworkEvent, Rule, Settings } from './types'
 import { DEFAULT_SETTINGS } from './types'
 import { RULES_SEED } from './seed'
 
@@ -11,6 +11,7 @@ import { RULES_SEED } from './seed'
 const KEYS = {
   rules: 'rules',
   settings: 'settings',
+  networkFeed: 'networkFeed',
 } as const
 
 /** Reads the rule list. On first run (key absent) returns the seed. */
@@ -36,6 +37,18 @@ export async function getSettings(): Promise<Settings> {
 export async function setSettings(patch: Partial<Settings>): Promise<void> {
   const current = await getSettings()
   await chrome.storage.local.set({ [KEYS.settings]: { ...current, ...patch } })
+}
+
+/** Reads the persisted network feed. Returns [] when the key is absent. */
+export async function getNetworkFeed(): Promise<NetworkEvent[]> {
+  const result = await chrome.storage.local.get(KEYS.networkFeed)
+  const stored = result[KEYS.networkFeed] as NetworkEvent[] | undefined
+  return stored ?? []
+}
+
+/** Writes the network feed to storage (called only when persistLog is on). */
+export async function setNetworkFeed(events: NetworkEvent[]): Promise<void> {
+  await chrome.storage.local.set({ [KEYS.networkFeed]: events })
 }
 
 /** Whichever slices changed in a storage event. */
