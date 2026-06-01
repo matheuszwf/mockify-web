@@ -10,7 +10,7 @@ export interface MockifyEvent {
 }
 
 export type MockifyWindowMessage =
-  | { source: 'mockify-bridge'; type: 'MOCKIFY_UPDATE'; rules: Rule[]; settings: Settings }
+  | { source: 'mockify-bridge'; type: 'MOCKIFY_UPDATE'; rules: Rule[]; settings: Settings; active: boolean }
   | { source: 'mockify-main'; type: 'MOCKIFY_EVENT'; event: MockifyEvent }
 
 /** bridge → background: raw event before enrichment */

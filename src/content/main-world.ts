@@ -4,14 +4,16 @@ import type { MockifyEvent, MockifyWindowMessage } from '@/lib/messages'
 import type { Rule } from '@/lib/types'
 
 let rules: Rule[] = []
-let intercepting = true
+// Starts false — nothing intercepts until the bridge confirms the current
+// origin is in the allowlist (see computeActive in bridge.ts, ADR-004).
+let active = false
 
 const origFetch = window.fetch
 const OrigXHR = window.XMLHttpRequest
 
-export function _setState(r: Rule[], i: boolean): void {
+export function _setState(r: Rule[], isActive: boolean): void {
   rules = r
-  intercepting = i
+  active = isActive
 }
 
 export function _restore(): void {
@@ -75,9 +77,9 @@ function logIntercept(
 window.addEventListener('message', (event: MessageEvent) => {
   if (event.data?.source !== 'mockify-bridge') return
   if (event.data?.type !== 'MOCKIFY_UPDATE') return
-  const data = event.data as { rules?: Rule[]; settings?: { intercepting?: boolean } }
+  const data = event.data as { rules?: Rule[]; active?: boolean }
   rules = data.rules ?? []
-  intercepting = data.settings?.intercepting ?? true
+  active = data.active ?? false
 })
 
 window.fetch = async function patchedFetch(
@@ -87,7 +89,7 @@ window.fetch = async function patchedFetch(
   const url = input instanceof Request ? input.url : String(input)
   const method = (init.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase()
   const t0 = performance.now()
-  const rule = intercepting ? findMatch(method, url, rules) : null
+  const rule = active ? findMatch(method, url, rules) : null
 
   if (rule) {
     let finalInit = init
@@ -137,7 +139,7 @@ class MockXHR extends OrigXHR {
   }
 
   send(body?: Document | XMLHttpRequestBodyInit | null): void {
-    const rule = intercepting ? findMatch(this._xhrMethod, this._xhrUrl, rules) : null
+    const rule = active ? findMatch(this._xhrMethod, this._xhrUrl, rules) : null
     const t0 = performance.now()
 
     if (rule?.resOn) {

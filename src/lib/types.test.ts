@@ -41,16 +41,18 @@ describe('MATCH_PLACEHOLDER', () => {
 })
 
 describe('DEFAULT_SETTINGS', () => {
-  it('exposes all 5 settings with correct defaults', () => {
+  it('exposes all 6 settings with correct defaults', () => {
     expect(DEFAULT_SETTINGS).toEqual({
       intercepting: true,
       logNetwork: true,
       countBadge: true,
       persistLog: false,
       feedCap: 200,
+      enabledOrigins: [],
     })
     expect(Object.keys(DEFAULT_SETTINGS).sort()).toEqual<(keyof Settings)[]>([
       'countBadge',
+      'enabledOrigins',
       'feedCap',
       'intercepting',
       'logNetwork',

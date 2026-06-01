@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { resetChromeMock } from '@/test/mocks/chrome'
 import { setRules, setSettings } from '@/lib/storage'
-import { DEFAULT_SETTINGS } from '@/lib/types'
-import { RULES_SEED } from '@/lib/seed'
+import { DEFAULT_SETTINGS, createRule } from '@/lib/types'
 import type { MockifyWindowMessage } from '@/lib/messages'
+
+const TEST_RULE = createRule('r1')
 
 /** Waits for all pending microtasks and one macrotask turn (for postMessage). */
 const flush = () => new Promise<void>((r) => setTimeout(r, 0))
@@ -37,7 +38,7 @@ describe('initial push', () => {
 
   it('posts MOCKIFY_UPDATE with current rules and settings', async () => {
     resetChromeMock()
-    await setRules([RULES_SEED[0]])
+    await setRules([TEST_RULE])
     await setSettings({ ...DEFAULT_SETTINGS, intercepting: false })
 
     const received: MockifyWindowMessage[] = []
@@ -52,7 +53,7 @@ describe('initial push', () => {
     expect(received[0]).toMatchObject({
       source: 'mockify-bridge',
       type: 'MOCKIFY_UPDATE',
-      rules: [RULES_SEED[0]],
+      rules: [TEST_RULE],
       settings: expect.objectContaining({ intercepting: false }),
     })
   })
@@ -114,5 +115,63 @@ describe('MOCKIFY_EVENT relay', () => {
       }),
     )
     expect(chrome.runtime.sendMessage).not.toHaveBeenCalled()
+  })
+})
+
+// jsdom sets window.location.origin to 'http://localhost'
+const CURRENT_ORIGIN = 'http://localhost'
+
+describe('computeActive', () => {
+  it('returns false when enabledOrigins is empty', () => {
+    expect(module._computeActive({ ...DEFAULT_SETTINGS, enabledOrigins: [] })).toBe(false)
+  })
+
+  it('returns false when current origin is not in enabledOrigins', () => {
+    expect(module._computeActive({ ...DEFAULT_SETTINGS, enabledOrigins: ['https://other.dev'] })).toBe(false)
+  })
+
+  it('returns true when current origin is in enabledOrigins and intercepting is true', () => {
+    expect(module._computeActive({ ...DEFAULT_SETTINGS, enabledOrigins: [CURRENT_ORIGIN] })).toBe(true)
+  })
+
+  it('returns false when intercepting is false even if origin is enabled', () => {
+    expect(module._computeActive({ ...DEFAULT_SETTINGS, intercepting: false, enabledOrigins: [CURRENT_ORIGIN] })).toBe(false)
+  })
+})
+
+describe('MOCKIFY_UPDATE active field', () => {
+  it('includes active: false when enabledOrigins is empty', async () => {
+    const received: MockifyWindowMessage[] = []
+    window.addEventListener('message', (e: MessageEvent) => {
+      if (e.data?.source === 'mockify-bridge') received.push(e.data as MockifyWindowMessage)
+    })
+    await module._pushUpdate()
+    await flush()
+    const msg = received[received.length - 1] as Extract<MockifyWindowMessage, { type: 'MOCKIFY_UPDATE' }>
+    expect(msg.active).toBe(false)
+  })
+
+  it('includes active: true when current origin is enabled', async () => {
+    await setSettings({ ...DEFAULT_SETTINGS, enabledOrigins: [CURRENT_ORIGIN] })
+    const received: MockifyWindowMessage[] = []
+    window.addEventListener('message', (e: MessageEvent) => {
+      if (e.data?.source === 'mockify-bridge') received.push(e.data as MockifyWindowMessage)
+    })
+    await module._pushUpdate()
+    await flush()
+    const msg = received[received.length - 1] as Extract<MockifyWindowMessage, { type: 'MOCKIFY_UPDATE' }>
+    expect(msg.active).toBe(true)
+  })
+
+  it('includes active: false when origin is enabled but intercepting is off', async () => {
+    await setSettings({ ...DEFAULT_SETTINGS, intercepting: false, enabledOrigins: [CURRENT_ORIGIN] })
+    const received: MockifyWindowMessage[] = []
+    window.addEventListener('message', (e: MessageEvent) => {
+      if (e.data?.source === 'mockify-bridge') received.push(e.data as MockifyWindowMessage)
+    })
+    await module._pushUpdate()
+    await flush()
+    const msg = received[received.length - 1] as Extract<MockifyWindowMessage, { type: 'MOCKIFY_UPDATE' }>
+    expect(msg.active).toBe(false)
   })
 })

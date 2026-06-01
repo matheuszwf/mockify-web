@@ -4,6 +4,9 @@ import { resolve } from 'path'
 export default defineConfig({
   test: {
     environment: 'happy-dom',
+    environmentOptions: {
+      happyDOM: { url: 'http://localhost/' },
+    },
     globals: true,
     setupFiles: ['src/test/setup.ts'],
     coverage: {

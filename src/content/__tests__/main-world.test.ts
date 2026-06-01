@@ -135,10 +135,34 @@ describe('fetch interceptor', () => {
   it('does not intercept when intercepting=false', async () => {
     origFetchMock.mockResolvedValueOnce(new Response('real', { status: 200 }))
     const r = matchRule({ resOn: true, status: 201 })
-    mod._setState([r], false) // intercepting off
+    mod._setState([r], false) // active=false
     const res = await window.fetch('https://example.com/api/test')
     expect(origFetchMock).toHaveBeenCalled()
     expect(res.status).toBe(200) // real response, not 201
+  })
+
+  it('does not intercept when MOCKIFY_UPDATE delivers active: false even with a matching rule', async () => {
+    origFetchMock.mockResolvedValueOnce(new Response('real', { status: 200 }))
+    const r = matchRule({ resOn: true, status: 201 })
+    mod._setState([r], true) // start active
+    // Bridge fires an update saying the origin is no longer active
+    window.dispatchEvent(new MessageEvent('message', {
+      data: { source: 'mockify-bridge', type: 'MOCKIFY_UPDATE', rules: [r], active: false },
+    }))
+    const res = await window.fetch('https://example.com/api/test')
+    expect(origFetchMock).toHaveBeenCalled()
+    expect(res.status).toBe(200)
+  })
+
+  it('resumes interception when MOCKIFY_UPDATE delivers active: true', async () => {
+    const r = matchRule({ resOn: true, status: 201 })
+    mod._setState([r], false) // start inactive
+    window.dispatchEvent(new MessageEvent('message', {
+      data: { source: 'mockify-bridge', type: 'MOCKIFY_UPDATE', rules: [r], active: true },
+    }))
+    const res = await window.fetch('https://example.com/api/test')
+    expect(origFetchMock).not.toHaveBeenCalled()
+    expect(res.status).toBe(201)
   })
 
   // Console log fires only for intercepted (mocked/rewritten) requests — never for plain passthrough.

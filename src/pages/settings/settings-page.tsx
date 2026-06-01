@@ -1,5 +1,5 @@
 import { useRef, useState, type ChangeEvent } from 'react'
-import { Download, Upload } from 'lucide-react'
+import { Download, Plus, Trash2, Upload } from 'lucide-react'
 import { APP_VERSION } from '@/lib/version'
 import { useSettings } from '@/hooks/use-settings'
 import { useRules } from '@/hooks/use-rules'
@@ -46,6 +46,8 @@ export function SettingsPage() {
   const { show } = useToastContext()
   const fileInput = useRef<HTMLInputElement>(null)
   const [capInput, setCapInput] = useState(String(settings.feedCap))
+  const [originInput, setOriginInput] = useState('')
+  const [originError, setOriginError] = useState('')
 
   const toggle = (key: SettingsKey, row: typeof ROWS[number]) => {
     const next = !(settings[key] as boolean)
@@ -58,6 +60,24 @@ export function SettingsPage() {
     const clamped = isNaN(parsed) ? settings.feedCap : Math.min(500, Math.max(50, parsed))
     setCapInput(String(clamped))
     update({ feedCap: clamped })
+  }
+
+  const addOrigin = () => {
+    setOriginError('')
+    let normalised: string
+    try {
+      normalised = new URL(originInput.trim()).origin
+    } catch {
+      setOriginError('Invalid URL — enter something like https://localhost:3000')
+      return
+    }
+    if (settings.enabledOrigins.includes(normalised)) return
+    update({ enabledOrigins: [...settings.enabledOrigins, normalised] })
+    setOriginInput('')
+  }
+
+  const removeOrigin = (origin: string) => {
+    update({ enabledOrigins: settings.enabledOrigins.filter((o) => o !== origin) })
   }
 
   const onImport = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -104,6 +124,54 @@ export function SettingsPage() {
           />
         </div>
       </Card>
+
+      {/* Enabled origins */}
+      <div className="mt-5">
+        <div className="mb-2 text-sm font-medium">Enabled origins</div>
+        <div className="text-xs text-muted-foreground mb-3">
+          Mockify only intercepts requests on these origins. Add a site to start mocking.
+        </div>
+
+        <div className="flex gap-2">
+          <input
+            type="text"
+            value={originInput}
+            onChange={(e) => { setOriginInput(e.target.value); setOriginError('') }}
+            onKeyDown={(e) => e.key === 'Enter' && addOrigin()}
+            placeholder="https://localhost:3000"
+            className="flex-1 rounded-md border border-input bg-input px-3 py-1.5 font-mono text-sm text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          />
+          <Button variant="outline" size="sm" onClick={addOrigin} aria-label="Add origin">
+            <Plus className="h-4 w-4" /> Add origin
+          </Button>
+        </div>
+        {originError && (
+          <p className="mt-1.5 text-xs text-destructive">{originError}</p>
+        )}
+
+        <div className="mt-3">
+          {settings.enabledOrigins.length === 0 ? (
+            <p className="text-xs text-muted-foreground">
+              No origins enabled — Mockify is dormant on all sites.
+            </p>
+          ) : (
+            <ul className="flex flex-col gap-1.5">
+              {settings.enabledOrigins.map((origin) => (
+                <li key={origin} className="flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2">
+                  <span className="flex-1 truncate font-mono text-sm">{origin}</span>
+                  <button
+                    onClick={() => removeOrigin(origin)}
+                    aria-label="Remove origin"
+                    className="cursor-pointer text-muted-foreground hover:text-destructive"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
 
       <div className="mt-5 flex items-center gap-3">
         <Button variant="outline" onClick={() => downloadRules(rules)}>
