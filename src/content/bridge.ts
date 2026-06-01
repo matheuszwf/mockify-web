@@ -14,18 +14,33 @@ export function _computeActive(settings: Settings): boolean {
   return settings.intercepting && settings.enabledOrigins.includes(location.origin)
 }
 
+// Guard all Chrome API calls: content scripts can outlive an extension reload,
+// causing "Extension context invalidated" errors on any chrome.* call.
+function isContextValid(): boolean {
+  try {
+    return !!chrome.runtime?.id
+  } catch {
+    return false
+  }
+}
+
 async function pushUpdate(): Promise<void> {
-  const [rules, settings] = await Promise.all([getRules(), getSettings()])
-  window.postMessage(
-    {
-      source: 'mockify-bridge',
-      type: 'MOCKIFY_UPDATE',
-      rules,
-      settings,
-      active: _computeActive(settings),
-    } as MockifyWindowMessage,
-    '*',
-  )
+  if (!isContextValid()) return
+  try {
+    const [rules, settings] = await Promise.all([getRules(), getSettings()])
+    window.postMessage(
+      {
+        source: 'mockify-bridge',
+        type: 'MOCKIFY_UPDATE',
+        rules,
+        settings,
+        active: _computeActive(settings),
+      } as MockifyWindowMessage,
+      '*',
+    )
+  } catch {
+    // Extension context invalidated mid-call — nothing to do.
+  }
 }
 
 function handleStorageChange(changes: Record<string, chrome.storage.StorageChange>): void {
@@ -37,6 +52,7 @@ function handleStorageChange(changes: Record<string, chrome.storage.StorageChang
 function handleWindowMessage(event: MessageEvent): void {
   if (event.data?.source !== 'mockify-main') return
   if (event.data?.type !== 'MOCKIFY_EVENT') return
+  if (!isContextValid()) return
   const msg: MockifyRuntimeMessage = { type: 'NETWORK_EVENT', event: event.data.event }
   chrome.runtime.sendMessage(msg).catch(() => {})
 }
