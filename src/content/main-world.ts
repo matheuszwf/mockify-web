@@ -41,6 +41,7 @@ function logIntercept(
   status: number,
   ms: number,
   tags: string[],
+  detail: Record<string, unknown>,
 ): void {
   const mStyle = METHOD_STYLE[method] ?? 'background:#374151;color:#e5e7eb'
   console.groupCollapsed(
@@ -53,6 +54,7 @@ function logIntercept(
   )
   console.log('  %crule%c   ' + rule.name, 'color:#4ade80;font-weight:600', 'color:#d1d5db')
   console.log('  %cmode%c   ' + tags.join(' + '), 'color:#4ade80;font-weight:600', 'color:#d1d5db')
+  console.log('  %cdata%c  ', 'color:#4ade80;font-weight:600', 'color:#d1d5db', detail)
   console.groupEnd()
 }
 
@@ -84,7 +86,11 @@ window.fetch = async function patchedFetch(
       const response = await buildMockResponse(rule)
       const ms = Math.round(performance.now() - t0)
       const tags = reqModified ? ['request rewrite', 'mock response'] : ['mock response']
-      logIntercept(method, url, rule, response.status, ms, tags)
+      const detail: Record<string, unknown> = {
+        response: { status: rule.status, body: rule.body, contentType: rule.contentType, delay: rule.delay, headers: rule.headers },
+      }
+      if (reqModified) detail['request'] = { body: rule.reqBody, headers: rule.reqHeaders }
+      logIntercept(method, url, rule, response.status, ms, tags, detail)
       emitEvent({ url, method, status: response.status, ms, mock: true, ruleId: rule.id })
       return response
     }
@@ -94,9 +100,10 @@ window.fetch = async function patchedFetch(
     const ms = Math.round(performance.now() - t0)
 
     const tags: string[] = []
-    if (reqModified) tags.push('request rewrite')
-    if (rule.resHeadersOn) tags.push('response headers')
-    if (tags.length > 0) logIntercept(method, url, rule, result.status, ms, tags)
+    const detail: Record<string, unknown> = {}
+    if (reqModified) { tags.push('request rewrite'); detail['request'] = { body: rule.reqBody, headers: rule.reqHeaders } }
+    if (rule.resHeadersOn) { tags.push('response headers'); detail['responseHeaders'] = rule.headers }
+    if (tags.length > 0) logIntercept(method, url, rule, result.status, ms, tags, detail)
 
     emitEvent({ url, method, status: result.status, ms, mock: false, ruleId: rule.id })
     return result
@@ -138,7 +145,9 @@ class MockXHR extends OrigXHR {
         this.dispatchEvent(new Event('readystatechange'))
         this.dispatchEvent(new ProgressEvent('load'))
         this.dispatchEvent(new ProgressEvent('loadend'))
-        logIntercept(this._xhrMethod, this._xhrUrl, rule, rule.status, ms, ['mock response'])
+        logIntercept(this._xhrMethod, this._xhrUrl, rule, rule.status, ms, ['mock response'], {
+          response: { status: rule.status, body: rule.body, contentType: rule.contentType, delay: rule.delay, headers: rule.headers },
+        })
         emitEvent({
           url: this._xhrUrl,
           method: this._xhrMethod,
@@ -164,7 +173,9 @@ class MockXHR extends OrigXHR {
       }
       this.addEventListener('loadend', () => {
         const ms = Math.round(performance.now() - t0)
-        logIntercept(this._xhrMethod, this._xhrUrl, rule, this.status, ms, ['request rewrite'])
+        logIntercept(this._xhrMethod, this._xhrUrl, rule, this.status, ms, ['request rewrite'], {
+          request: { body: rule.reqBody, headers: rule.reqHeaders },
+        })
         emitEvent({
           url: this._xhrUrl,
           method: this._xhrMethod,
