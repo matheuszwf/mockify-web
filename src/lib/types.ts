@@ -114,15 +114,15 @@ export function createRule(id: string): Rule {
     contentType: 'application/json',
     resBodyMode: 'replace',
     body: '{\n  "ok": true\n}',
-    resHeadersMode: 'merge',
+    resHeadersMode: 'replace',
     headers: [['content-type', 'application/json']],
 
     reqOn: false,
     reqHeadersOn: false,
     reqContentType: 'application/json',
-    reqBodyMode: 'merge',
+    reqBodyMode: 'replace',
     reqBody: '',
-    reqHeadersMode: 'merge',
+    reqHeadersMode: 'replace',
     reqHeaders: [],
   }
 }
