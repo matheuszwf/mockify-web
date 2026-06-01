@@ -119,10 +119,7 @@ export function LiveNetwork({
               <span className="flex min-w-0 items-center gap-2">
                 <span className="truncate font-mono text-[13px] text-foreground/90">{ev.url}</span>
                 {rule && (
-                  <span className="group/tt relative inline-flex shrink-0 items-center gap-1">
-                    <span className="max-w-[80px] truncate font-mono text-[11px] text-muted-foreground">
-                      {rule.name}
-                    </span>
+                  <span className="group/tt relative inline-flex min-w-0 shrink items-center gap-1">
                     <button
                       onClick={() => onOpenRule(rule.id)}
                       aria-label="Go to rule"
@@ -130,6 +127,9 @@ export function LiveNetwork({
                     >
                       <Link className="h-3.5 w-3.5" />
                     </button>
+                    <span className="truncate font-mono text-[11px] text-muted-foreground">
+                      {rule.name}
+                    </span>
                     <span className="pointer-events-none absolute left-full top-1/2 ml-2 -translate-y-1/2 whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-[10px] font-medium text-foreground opacity-0 shadow-md transition-opacity group-hover/tt:opacity-100">
                       Go to rule
                     </span>
