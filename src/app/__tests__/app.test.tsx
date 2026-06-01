@@ -46,14 +46,14 @@ describe('App routing', () => {
   it('shows stats badge on the Rules view', async () => {
     render(<App />)
     // "intercepts" only appears in the header badge, not in rule list rows
-    expect(await screen.findByText(/intercepts/)).toBeInTheDocument()
+    expect(await screen.findByText(/active/)).toBeInTheDocument()
   })
 
   it('does NOT show stats badge on the Live Network view', async () => {
     render(<App />)
     await userEvent.click(screen.getByRole('button', { name: 'Live Network' }))
     await screen.findByText('Live network')
-    expect(screen.queryByText(/intercepts/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/active/)).not.toBeInTheDocument()
   })
 
   it('shows Export button on the Rules view', async () => {

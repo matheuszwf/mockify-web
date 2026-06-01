@@ -53,7 +53,7 @@ function AppShell() {
 
   const badge = nav === 'rules' ? {
     hits: rules.reduce((s, r) => s + r.hits, 0),
-    intercepts: rules.filter((r) => r.resOn).reduce((s, r) => s + r.hits, 0),
+    rules: rules.length,
     active: rules.filter((r) => r.on).length,
   } : null
 

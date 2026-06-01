@@ -29,7 +29,7 @@ describe('Header', () => {
         title="Rules"
         intercepting
         setIntercepting={() => {}}
-        badge={{ hits: 5, intercepts: 2, active: 3 }}
+        badge={{ hits: 5, rules: 7, active: 3 }}
       />,
     )
     expect(screen.getByText('3 active')).toBeInTheDocument()

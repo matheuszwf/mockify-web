@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils'
 
 export interface HeaderBadge {
   hits: number
-  intercepts: number
+  rules: number
   active: number
 }
 
@@ -28,7 +28,7 @@ export function Header({ title, badge, intercepting, setIntercepting, children }
           />
           <span className="text-foreground">{badge.hits}</span> hits
           <span className="text-muted-foreground/70">·</span>
-          <span className="text-foreground">{badge.intercepts}</span> intercepts
+          <span className="text-foreground">{badge.rules}</span> rules
           <span className="text-muted-foreground/70">·</span>
           <span className="text-primary">{badge.active} active</span>
         </div>
