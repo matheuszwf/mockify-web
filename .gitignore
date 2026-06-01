@@ -2,6 +2,7 @@
 CLAUDE.md
 AGENTS.md
 .AI/
+.claude/
 
 # Dependencies
 node_modules/
