@@ -32,10 +32,11 @@ export function RulesPage({ openRuleId, onRuleOpened }: RulesPageProps = {}) {
 
   // Sync the editable draft to the effective selection during render. Edits keep
   // `draftFor` equal to `effectiveId`, so they are not clobbered.
-  // Also re-sync when draft is null but the rule has since loaded (race with storage).
-  if (effectiveId !== draftFor || (draft === null && effectiveId !== null)) {
-    const r = rules.find((x) => x.id === effectiveId) ?? null
-    setDraft(r ? { ...r } : null)
+  // Also re-sync when draft is null but the rule now exists in the loaded list —
+  // this recovers from the race where openRuleId arrived before storage finished loading.
+  const ruleInList = effectiveId !== null ? (rules.find((x) => x.id === effectiveId) ?? null) : null
+  if (effectiveId !== draftFor || (draft === null && ruleInList !== null)) {
+    setDraft(ruleInList ? { ...ruleInList } : null)
     setDraftFor(effectiveId)
   }
 
