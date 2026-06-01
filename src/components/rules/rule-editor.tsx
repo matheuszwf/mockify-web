@@ -167,22 +167,12 @@ export function RuleEditor({ rule, onChange, onSave, onDelete }: RuleEditorProps
               </div>
               {resOn && (
                 <div>
-                  <SectionLabel
-                    right={
-                      <ModeToggle
-                        value={rule.resBodyMode || 'replace'}
-                        onChange={(m) => set({ resBodyMode: m })}
-                      />
-                    }
-                  >
-                    RESPONSE BODY
-                  </SectionLabel>
+                  <SectionLabel>RESPONSE BODY</SectionLabel>
                   <CodeEditor
                     value={rule.body}
                     onChange={(v) => set({ body: v })}
                     placeholder="// empty body"
                   />
-                  <MergeHint mode={rule.resBodyMode || 'replace'} />
                 </div>
               )}
             </div>

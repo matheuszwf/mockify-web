@@ -42,7 +42,6 @@ export interface Rule {
   status: number
   delay: number
   contentType: string
-  resBodyMode: CombineMode
   body: string
   resHeadersMode?: CombineMode
   headers: HeaderRow[]
@@ -123,7 +122,6 @@ export function createRule(id: string): Rule {
     status: 200,
     delay: 0,
     contentType: 'application/json',
-    resBodyMode: 'replace',
     body: '{\n  "ok": true\n}',
     resHeadersMode: 'replace',
     headers: [['content-type', 'application/json']],
