@@ -122,7 +122,7 @@ describe('useNetworkFeed', () => {
 describe('useNetworkFeed — persistLog', () => {
   it('loads stored events from storage on mount when persistLog=true', async () => {
     const stored = [makeEvent({ id: 'stored-1' }), makeEvent({ id: 'stored-2' })]
-    vi.mocked(chrome.storage.local.get).mockResolvedValueOnce({ networkFeed: stored })
+    vi.mocked(chrome.storage.local.get).mockResolvedValueOnce({ networkFeed: stored } as never)
 
     const { result } = renderHook(() => useNetworkFeed(true, true, DEFAULT_CAP))
 
@@ -133,7 +133,7 @@ describe('useNetworkFeed — persistLog', () => {
 
   it('does NOT load from storage on mount when persistLog=false', async () => {
     const stored = [makeEvent({ id: 'stored-1' })]
-    vi.mocked(chrome.storage.local.get).mockResolvedValueOnce({ networkFeed: stored })
+    vi.mocked(chrome.storage.local.get).mockResolvedValueOnce({ networkFeed: stored } as never)
 
     const { result } = renderHook(() => useNetworkFeed(true, false, DEFAULT_CAP))
 
