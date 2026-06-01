@@ -59,7 +59,10 @@ window.fetch = async function patchedFetch(
     return result
   }
 
-  return origFetch(input, init)
+  const response = await origFetch(input, init)
+  const ms = Math.round(performance.now() - t0)
+  emitEvent({ url, method, status: response.status, ms, mock: false })
+  return response
 }
 
 class MockXHR extends OrigXHR {
@@ -130,6 +133,10 @@ class MockXHR extends OrigXHR {
       return
     }
 
+    this.addEventListener('loadend', () => {
+      const ms = Math.round(performance.now() - t0)
+      emitEvent({ url: this._xhrUrl, method: this._xhrMethod, status: this.status, ms, mock: false })
+    })
     super.send(body)
   }
 }

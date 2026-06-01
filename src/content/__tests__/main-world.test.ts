@@ -46,6 +46,23 @@ describe('fetch interceptor', () => {
     expect(origFetchMock).toHaveBeenCalled()
   })
 
+  it('emitEvent posts MOCKIFY_EVENT for unmatched fetch (PASS)', async () => {
+    origFetchMock.mockResolvedValueOnce(new Response('real', { status: 204 }))
+    const posted: MockifyWindowMessage[] = []
+    const listener = (e: MessageEvent) => {
+      if (e.data?.type === 'MOCKIFY_EVENT') posted.push(e.data as MockifyWindowMessage)
+    }
+    window.addEventListener('message', listener)
+    await window.fetch('https://example.com/api/test')
+    await new Promise((r) => setTimeout(r, 0))
+    window.removeEventListener('message', listener)
+    expect(posted).toHaveLength(1)
+    const evt = (posted[0] as Extract<MockifyWindowMessage, { type: 'MOCKIFY_EVENT' }>).event
+    expect(evt.mock).toBe(false)
+    expect(evt.status).toBe(204)
+    expect(evt.ruleId).toBeUndefined()
+  })
+
   it('returns mock response when matching rule has resOn=true', async () => {
     const r = matchRule({ resOn: true, status: 201, body: '{"mocked":true}' })
     mod._setState([r], true)
@@ -185,6 +202,26 @@ describe('XHR interceptor', () => {
     xhr.open('GET', 'https://example.com/no-match')
     xhr.send()
     expect(xhrSendSpy).toHaveBeenCalled()
+  })
+
+  it('emitEvent posts MOCKIFY_EVENT for unmatched XHR (PASS)', () => {
+    mod._setState([], true)
+    const postSpy = vi.spyOn(window, 'postMessage')
+
+    const xhr = new window.XMLHttpRequest()
+    xhr.open('GET', 'https://example.com/no-match')
+    xhr.send()
+    xhr.dispatchEvent(new ProgressEvent('loadend'))
+
+    const events = postSpy.mock.calls
+      .map(([msg]) => msg as MockifyWindowMessage)
+      .filter((m) => m.type === 'MOCKIFY_EVENT')
+    expect(events).toHaveLength(1)
+    const evt = (events[0] as Extract<MockifyWindowMessage, { type: 'MOCKIFY_EVENT' }>).event
+    expect(evt.mock).toBe(false)
+    expect(evt.url).toBe('https://example.com/no-match')
+    expect(evt.ruleId).toBeUndefined()
+    postSpy.mockRestore()
   })
 
   it('no XHR interception when intercepting=false', () => {
