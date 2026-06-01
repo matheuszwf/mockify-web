@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { resetChromeMock } from '@/test/mocks/chrome'
 import { getRules, setRules, setSettings } from '@/lib/storage'
-import { RULES_SEED } from '@/lib/seed'
+import { createRule } from '@/lib/types'
 import type { MockifyEvent } from '@/lib/messages'
+
+const TEST_RULE = { ...createRule('r1'), hits: 0 }
 
 const DEBOUNCE_MS = 100
 
@@ -37,7 +39,7 @@ function mockEvent(overrides: Partial<MockifyEvent> = {}): MockifyEvent {
     status: 200,
     ms: 10,
     mock: true,
-    ruleId: RULES_SEED[0].id,
+    ruleId: TEST_RULE.id,
     ...overrides,
   }
 }
@@ -52,9 +54,9 @@ async function fireMessage(event: MockifyEvent): Promise<void> {
 describe('hits flush', () => {
   it('enqueues a hit increment when event.mock=true and ruleId is set', async () => {
     vi.useFakeTimers()
-    await setRules(RULES_SEED)
-    await fireMessage(mockEvent({ mock: true, ruleId: RULES_SEED[0].id }))
-    const before = RULES_SEED[0].hits
+    await setRules([TEST_RULE])
+    await fireMessage(mockEvent({ mock: true, ruleId: TEST_RULE.id }))
+    const before = TEST_RULE.hits
     vi.advanceTimersByTime(DEBOUNCE_MS)
     await Promise.resolve()
     const stored = await getRules()
@@ -63,8 +65,8 @@ describe('hits flush', () => {
 
   it('does NOT enqueue a hit when event.mock=false', async () => {
     vi.useFakeTimers()
-    await setRules(RULES_SEED)
-    const before = RULES_SEED[0].hits
+    await setRules([TEST_RULE])
+    const before = TEST_RULE.hits
     await fireMessage(mockEvent({ mock: false }))
     vi.advanceTimersByTime(DEBOUNCE_MS)
     await Promise.resolve()
@@ -74,8 +76,8 @@ describe('hits flush', () => {
 
   it('batches multiple events and increments hits by accumulated count after flush', async () => {
     vi.useFakeTimers()
-    await setRules(RULES_SEED)
-    const before = RULES_SEED[0].hits
+    await setRules([TEST_RULE])
+    const before = TEST_RULE.hits
     const setCalls = vi.mocked(chrome.storage.local.set).mock.calls.length
 
     await fireMessage(mockEvent())

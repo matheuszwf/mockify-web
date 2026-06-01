@@ -2,11 +2,14 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { resetChromeMock } from '@/test/mocks/chrome'
 import { getRules, setRules } from '@/lib/storage'
-import { RULES_SEED } from '@/lib/seed'
+import { createRule } from '@/lib/types'
 import { useRules } from './use-rules'
 
-beforeEach(() => {
+const TEST_RULES = [createRule('r1'), createRule('r2')]
+
+beforeEach(async () => {
   resetChromeMock()
+  await setRules(TEST_RULES)
 })
 
 async function mounted() {
@@ -18,7 +21,7 @@ async function mounted() {
 describe('useRules', () => {
   it('loads the seed on first run', async () => {
     const { result } = await mounted()
-    expect(result.current.rules).toEqual(RULES_SEED)
+    expect(result.current.rules).toEqual(TEST_RULES)
   })
 
   it('add() prepends a new rule and returns it', async () => {
@@ -28,7 +31,7 @@ describe('useRules', () => {
       created = result.current.add()
     })
     expect(result.current.rules[0].id).toBe(created.id)
-    expect(result.current.rules).toHaveLength(RULES_SEED.length + 1)
+    expect(result.current.rules).toHaveLength(TEST_RULES.length + 1)
   })
 
   it('toggle() flips `on` and persists', async () => {

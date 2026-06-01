@@ -3,12 +3,19 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { resetChromeMock } from '@/test/mocks/chrome'
-import { getRules } from '@/lib/storage'
+import { setRules, getRules } from '@/lib/storage'
+import { createRule } from '@/lib/types'
 import { ToastProvider } from '@/components/app-shell/toast'
 import { RulesPage } from '../rules-page'
 
-beforeEach(() => {
+const TEST_RULES = [
+  { ...createRule('r1'), name: 'Current user', on: true },
+  { ...createRule('r2'), name: 'Feature flags', on: true },
+]
+
+beforeEach(async () => {
   resetChromeMock()
+  await setRules(TEST_RULES)
 })
 
 const renderPage = (ui: ReactElement = <RulesPage />) =>
@@ -48,7 +55,6 @@ describe('RulesPage', () => {
   it('shows a toast when a rule is toggled off', async () => {
     renderPage()
     await waitFor(() => expect(screen.getByDisplayValue('Current user')).toBeInTheDocument())
-    // The seed's first rule is enabled, so the first switch toggles it off.
     await userEvent.click(screen.getAllByRole('switch')[0])
     expect(screen.getByText('Rule disabled')).toBeInTheDocument()
   })
