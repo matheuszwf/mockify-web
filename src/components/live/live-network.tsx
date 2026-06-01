@@ -147,12 +147,12 @@ export function LiveNetwork({
               </span>
               <span>
                 {ev.mock ? (
-                  <span className="inline-flex items-center gap-1 rounded-md border border-primary/20 bg-primary/10 px-1.5 py-0 text-[10px] leading-tight text-primary">
+                  <span className="inline-flex items-center gap-1 rounded-md border border-primary/20 bg-primary/10 px-2 py-0.5 font-mono text-xs font-medium leading-tight text-primary">
                     <Zap className="h-2.5 w-2.5" fill="currentColor" />
                     MOCKED
                   </span>
                 ) : (
-                  <span className="inline-flex items-center rounded-md border border-border px-1.5 py-0 text-[10px] leading-tight text-muted-foreground">
+                  <span className="inline-flex items-center rounded-md border border-border px-2 py-0.5 font-mono text-xs font-medium leading-tight text-muted-foreground">
                     PASS
                   </span>
                 )}
