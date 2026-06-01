@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRule } from '@/lib/types'
 import type { Rule } from '@/lib/types'
 import type { MockifyWindowMessage } from '@/lib/messages'
@@ -139,6 +139,94 @@ describe('fetch interceptor', () => {
     const res = await window.fetch('https://example.com/api/test')
     expect(origFetchMock).toHaveBeenCalled()
     expect(res.status).toBe(200) // real response, not 201
+  })
+
+  // Console log fires only for intercepted (mocked/rewritten) requests — never for plain passthrough.
+  describe('console logging', () => {
+    interface LogDetail {
+      response?: { status: number; body: unknown; contentType: string; delay: number; headers: unknown }
+      request?: { body: unknown; headers: unknown }
+      responseHeaders?: unknown
+    }
+
+    let groupSpy: ReturnType<typeof vi.spyOn>
+    let logSpy: ReturnType<typeof vi.spyOn>
+    let groupEndSpy: ReturnType<typeof vi.spyOn>
+
+    beforeEach(() => {
+      groupSpy = vi.spyOn(console, 'groupCollapsed').mockImplementation(() => {})
+      logSpy = vi.spyOn(console, 'log').mockImplementation(() => {})
+      groupEndSpy = vi.spyOn(console, 'groupEnd').mockImplementation(() => {})
+    })
+
+    afterEach(() => {
+      groupSpy.mockRestore()
+      logSpy.mockRestore()
+      groupEndSpy.mockRestore()
+    })
+
+    /** Pulls the `detail` object passed to the `%cdata%c` console.log line. */
+    const detailOf = (): LogDetail | undefined => {
+      const call = logSpy.mock.calls.find(
+        (c: unknown[]) => typeof c[0] === 'string' && (c[0] as string).includes('%cdata%c'),
+      )
+      return call?.[3] as LogDetail | undefined
+    }
+
+    it('logs a styled group when returning a mock response', async () => {
+      mod._setState([matchRule({ resOn: true, status: 200, body: '{"ok":true}' })], true)
+      await window.fetch('https://example.com/api/test')
+      expect(groupSpy).toHaveBeenCalledTimes(1)
+      expect(groupSpy.mock.calls[0][0]).toContain('Mockify')
+    })
+
+    it('mock-response detail carries the parsed JSON body', async () => {
+      mod._setState([matchRule({ resOn: true, status: 201, body: '{"order":42}' })], true)
+      await window.fetch('https://example.com/api/test')
+      expect(detailOf()?.response).toMatchObject({ status: 201, body: { order: 42 } })
+    })
+
+    it('leaves the body as a string when it is not valid JSON', async () => {
+      mod._setState([matchRule({ resOn: true, status: 200, body: 'not json' })], true)
+      await window.fetch('https://example.com/api/test')
+      expect(detailOf()?.response?.body).toBe('not json')
+    })
+
+    it('does NOT log for a pure passthrough (no rule matches)', async () => {
+      origFetchMock.mockResolvedValueOnce(new Response('ok', { status: 200 }))
+      await window.fetch('https://example.com/api/test')
+      expect(groupSpy).not.toHaveBeenCalled()
+    })
+
+    it('does NOT log for a matched rule with nothing modified', async () => {
+      origFetchMock.mockResolvedValueOnce(new Response('ok', { status: 200 }))
+      mod._setState(
+        [matchRule({ resOn: false, resHeadersOn: false, reqOn: false, reqHeadersOn: false })],
+        true,
+      )
+      await window.fetch('https://example.com/api/test')
+      expect(groupSpy).not.toHaveBeenCalled()
+    })
+
+    it('logs request-rewrite detail with parsed body on passthrough', async () => {
+      origFetchMock.mockResolvedValueOnce(new Response('ok', { status: 200 }))
+      mod._setState(
+        [matchRule({ resOn: false, resHeadersOn: false, reqOn: true, reqBodyMode: 'replace', reqBody: '{"injected":1}' })],
+        true,
+      )
+      await window.fetch('https://example.com/api/test', { method: 'GET' })
+      expect(detailOf()?.request).toMatchObject({ body: { injected: 1 } })
+    })
+
+    it('logs response-headers detail when only headers are injected', async () => {
+      origFetchMock.mockResolvedValueOnce(new Response('data', { status: 200 }))
+      mod._setState(
+        [matchRule({ resOn: false, resHeadersOn: true, headers: [['x-injected', 'true']] })],
+        true,
+      )
+      await window.fetch('https://example.com/api/test')
+      expect(detailOf()?.responseHeaders).toEqual([['x-injected', 'true']])
+    })
   })
 })
 
