@@ -1,7 +1,7 @@
 /**
  * Mockify Web — domain types.
- * Canonical field names/types come from `.AI/design/source/rule.model.ts`. The
- * `Settings` shape is the reduced 3-field version documented in `.AI/data-models.md`.
+ * Single source of truth for all domain types and `createRule`; do not redeclare
+ * these shapes elsewhere.
  */
 
 /** HTTP verb the rule applies to. */
@@ -72,7 +72,7 @@ export interface NetworkEvent {
 
 /**
  * Extension-wide settings persisted in `chrome.storage.local`.
- * Only these 3 are in scope (see `.AI/data-models.md`).
+ * This interface is the source of truth for what is persisted.
  */
 export interface Settings {
   /** Global mock on/off — same source of truth as the header "Intercepting" toggle. */
