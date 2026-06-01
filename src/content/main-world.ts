@@ -24,6 +24,40 @@ function emitEvent(e: MockifyEvent): void {
   window.postMessage(msg, '*')
 }
 
+// ─── Console logger ──────────────────────────────────────────────────────────
+
+const METHOD_STYLE: Record<string, string> = {
+  GET:    'background:#14532d;color:#4ade80',
+  POST:   'background:#0c4a6e;color:#38bdf8',
+  PUT:    'background:#78350f;color:#fbbf24',
+  PATCH:  'background:#3b0764;color:#a78bfa',
+  DELETE: 'background:#4c0519;color:#fb7185',
+}
+
+function logIntercept(
+  method: string,
+  url: string,
+  rule: Rule,
+  status: number,
+  ms: number,
+  tags: string[],
+): void {
+  const mStyle = METHOD_STYLE[method] ?? 'background:#374151;color:#e5e7eb'
+  console.groupCollapsed(
+    '%c Mockify %c ' + method + ' %c ' + url + ' %c→ ' + status + ' %c(' + ms + 'ms)',
+    'background:#14532d;color:#4ade80;font-weight:bold;padding:1px 6px;border-radius:3px',
+    mStyle + ';font-weight:bold;padding:1px 6px;border-radius:3px',
+    'color:#d1d5db',
+    'color:#6b7280',
+    'color:#6b7280',
+  )
+  console.log('  %crule%c   ' + rule.name, 'color:#4ade80;font-weight:600', 'color:#d1d5db')
+  console.log('  %cmode%c   ' + tags.join(' + '), 'color:#4ade80;font-weight:600', 'color:#d1d5db')
+  console.groupEnd()
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+
 window.addEventListener('message', (event: MessageEvent) => {
   if (event.data?.source !== 'mockify-bridge') return
   if (event.data?.type !== 'MOCKIFY_UPDATE') return
@@ -43,11 +77,14 @@ window.fetch = async function patchedFetch(
 
   if (rule) {
     let finalInit = init
-    if (rule.reqOn || rule.reqHeadersOn) finalInit = rewriteRequest(init, rule)
+    const reqModified = rule.reqOn || rule.reqHeadersOn
+    if (reqModified) finalInit = rewriteRequest(init, rule)
 
     if (rule.resOn) {
       const response = await buildMockResponse(rule)
       const ms = Math.round(performance.now() - t0)
+      const tags = reqModified ? ['request rewrite', 'mock response'] : ['mock response']
+      logIntercept(method, url, rule, response.status, ms, tags)
       emitEvent({ url, method, status: response.status, ms, mock: true, ruleId: rule.id })
       return response
     }
@@ -55,6 +92,12 @@ window.fetch = async function patchedFetch(
     const response = await origFetch(input, finalInit)
     const result = rule.resHeadersOn ? injectResponseHeaders(response, rule) : response
     const ms = Math.round(performance.now() - t0)
+
+    const tags: string[] = []
+    if (reqModified) tags.push('request rewrite')
+    if (rule.resHeadersOn) tags.push('response headers')
+    if (tags.length > 0) logIntercept(method, url, rule, result.status, ms, tags)
+
     emitEvent({ url, method, status: result.status, ms, mock: false, ruleId: rule.id })
     return result
   }
@@ -95,6 +138,7 @@ class MockXHR extends OrigXHR {
         this.dispatchEvent(new Event('readystatechange'))
         this.dispatchEvent(new ProgressEvent('load'))
         this.dispatchEvent(new ProgressEvent('loadend'))
+        logIntercept(this._xhrMethod, this._xhrUrl, rule, rule.status, ms, ['mock response'])
         emitEvent({
           url: this._xhrUrl,
           method: this._xhrMethod,
@@ -120,6 +164,7 @@ class MockXHR extends OrigXHR {
       }
       this.addEventListener('loadend', () => {
         const ms = Math.round(performance.now() - t0)
+        logIntercept(this._xhrMethod, this._xhrUrl, rule, this.status, ms, ['request rewrite'])
         emitEvent({
           url: this._xhrUrl,
           method: this._xhrMethod,
