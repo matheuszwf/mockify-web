@@ -143,12 +143,16 @@ describe('useNetworkFeed — persistLog', () => {
 
   it('saves events to storage when persistLog=true and a new event arrives', async () => {
     const { result } = renderHook(() => useNetworkFeed(true, true, DEFAULT_CAP))
-    fire(makeEvent({ id: 'new-ev' }))
-
+    // Wait for the initial load to complete so loadingRef is cleared
     await act(async () => { await Promise.resolve() })
+
+    fire(makeEvent({ id: 'new-ev' }))
+    await act(async () => { await Promise.resolve() })
+
     expect(chrome.storage.local.set).toHaveBeenCalledWith(
       expect.objectContaining({ networkFeed: expect.arrayContaining([expect.objectContaining({ id: 'new-ev' })]) }),
     )
+    void result // suppress unused-var lint
   })
 
   it('does NOT save to storage when persistLog=false', async () => {
@@ -163,6 +167,9 @@ describe('useNetworkFeed — persistLog', () => {
 
   it('clear() also wipes storage when persistLog=true', async () => {
     const { result } = renderHook(() => useNetworkFeed(true, true, DEFAULT_CAP))
+    // Wait for load to complete so saves are unblocked
+    await act(async () => { await Promise.resolve() })
+
     fire(makeEvent())
     act(() => { result.current.clear() })
 
