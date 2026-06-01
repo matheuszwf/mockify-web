@@ -20,6 +20,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         panel: resolve(__dirname, 'src/app/index.html'),
+        popup: resolve(__dirname, 'src/popup/index.html'),
       },
     },
   },

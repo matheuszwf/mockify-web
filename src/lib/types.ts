@@ -67,6 +67,8 @@ export interface NetworkEvent {
   url: string
   mock: boolean
   ruleId?: string
+  tabId?: number
+  tabUrl?: string
 }
 
 /**
@@ -84,6 +86,8 @@ export interface Settings {
   persistLog: boolean
   /** Maximum number of events kept in the feed buffer (50–500). */
   feedCap: number
+  /** Origins (scheme+host+port) where interception is active. Empty = intercept nothing. */
+  enabledOrigins: string[]
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -92,6 +96,7 @@ export const DEFAULT_SETTINGS: Settings = {
   countBadge: true,
   persistLog: false,
   feedCap: 200,
+  enabledOrigins: [],
 }
 
 /** Placeholder hints for the URL field, keyed by match type. */

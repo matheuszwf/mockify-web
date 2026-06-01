@@ -1,10 +1,29 @@
 import { getRules, getSettings } from '@/lib/storage'
+import type { Settings } from '@/lib/types'
 import type { MockifyRuntimeMessage, MockifyWindowMessage } from '@/lib/messages'
+
+/**
+ * Single activation gate — the only place that decides whether this context
+ * should intercept requests. Checks both the global pause toggle and the
+ * per-origin allowlist.
+ *
+ * Future hybrid override (per-tab ON/OFF) slots in here without changing
+ * bridge.ts anywhere else.
+ */
+export function _computeActive(settings: Settings): boolean {
+  return settings.intercepting && settings.enabledOrigins.includes(location.origin)
+}
 
 async function pushUpdate(): Promise<void> {
   const [rules, settings] = await Promise.all([getRules(), getSettings()])
   window.postMessage(
-    { source: 'mockify-bridge', type: 'MOCKIFY_UPDATE', rules, settings } as MockifyWindowMessage,
+    {
+      source: 'mockify-bridge',
+      type: 'MOCKIFY_UPDATE',
+      rules,
+      settings,
+      active: _computeActive(settings),
+    } as MockifyWindowMessage,
     '*',
   )
 }

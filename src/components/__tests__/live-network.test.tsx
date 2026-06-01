@@ -208,6 +208,42 @@ describe('LiveNetwork — search field (A3)', () => {
   })
 })
 
+describe('LiveNetwork — origin filter', () => {
+  it('renders "All origins" select as default', () => {
+    renderFeed()
+    expect(screen.getByRole('combobox')).toHaveValue('all')
+  })
+
+  it('populates select with distinct tabUrl values from the feed', () => {
+    const ev1 = makeEvent({ id: 'e1', tabUrl: 'http://localhost:3000' })
+    const ev2 = makeEvent({ id: 'e2', tabUrl: 'https://app.dev' })
+    renderFeed({ feed: [ev1, ev2], shown: [ev1, ev2] })
+    expect(screen.getByRole('option', { name: 'http://localhost:3000' })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: 'https://app.dev' })).toBeInTheDocument()
+  })
+
+  it('selecting an origin hides events from other origins', () => {
+    const ev1 = makeEvent({ id: 'e1', url: 'https://api.local/users', tabUrl: 'http://localhost:3000' })
+    const ev2 = makeEvent({ id: 'e2', url: 'https://api.remote/orders', tabUrl: 'https://app.dev' })
+    renderFeed({ feed: [ev1, ev2], shown: [ev1, ev2] })
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'http://localhost:3000' } })
+    expect(screen.getByText('https://api.local/users')).toBeInTheDocument()
+    expect(screen.queryByText('https://api.remote/orders')).not.toBeInTheDocument()
+  })
+
+  it('events without tabUrl appear only under "All origins"', () => {
+    const withTab = makeEvent({ id: 'e1', url: 'https://example.com/a', tabUrl: 'http://localhost:3000' })
+    const noTab = makeEvent({ id: 'e2', url: 'https://example.com/b', tabUrl: undefined })
+    renderFeed({ feed: [withTab, noTab], shown: [withTab, noTab] })
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'http://localhost:3000' } })
+    expect(screen.getByText('https://example.com/a')).toBeInTheDocument()
+    expect(screen.queryByText('https://example.com/b')).not.toBeInTheDocument()
+    // Switching back to All origins reveals the no-tab event
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'all' } })
+    expect(screen.getByText('https://example.com/b')).toBeInTheDocument()
+  })
+})
+
 describe('LiveNetwork — dynamic footer', () => {
   it('footer shows the feedCap prop value', () => {
     renderFeed({ feedCap: 350 })

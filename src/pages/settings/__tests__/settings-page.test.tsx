@@ -10,7 +10,7 @@ vi.mock('@/components/app-shell/toast', () => ({
 
 vi.mock('@/hooks/use-settings', () => ({
   useSettings: vi.fn(() => ({
-    settings: { intercepting: true, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200 },
+    settings: { intercepting: true, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200, enabledOrigins: [] },
     update: vi.fn(),
     loading: false,
   })),
@@ -44,7 +44,7 @@ describe('SettingsPage', () => {
     const { useSettings } = await import('@/hooks/use-settings')
     const updateMock = vi.fn()
     vi.mocked(useSettings).mockReturnValue({
-      settings: { intercepting: true, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200 },
+      settings: { intercepting: true, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200, enabledOrigins: [] },
       update: updateMock,
       loading: false,
     })
@@ -59,7 +59,7 @@ describe('SettingsPage', () => {
     const { useSettings } = await import('@/hooks/use-settings')
     const updateMock = vi.fn()
     vi.mocked(useSettings).mockReturnValue({
-      settings: { intercepting: true, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200 },
+      settings: { intercepting: true, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200, enabledOrigins: [] },
       update: updateMock,
       loading: false,
     })
@@ -81,7 +81,7 @@ describe('SettingsPage', () => {
     const { useSettings } = await import('@/hooks/use-settings')
     const updateMock = vi.fn()
     vi.mocked(useSettings).mockReturnValue({
-      settings: { intercepting: true, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200 },
+      settings: { intercepting: true, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200, enabledOrigins: [] },
       update: updateMock,
       loading: false,
     })
@@ -97,7 +97,7 @@ describe('SettingsPage', () => {
     const { useSettings } = await import('@/hooks/use-settings')
     const updateMock = vi.fn()
     vi.mocked(useSettings).mockReturnValue({
-      settings: { intercepting: true, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200 },
+      settings: { intercepting: true, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200, enabledOrigins: [] },
       update: updateMock,
       loading: false,
     })
@@ -113,7 +113,7 @@ describe('SettingsPage', () => {
     const { useSettings } = await import('@/hooks/use-settings')
     const updateMock = vi.fn()
     vi.mocked(useSettings).mockReturnValue({
-      settings: { intercepting: true, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200 },
+      settings: { intercepting: true, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200, enabledOrigins: [] },
       update: updateMock,
       loading: false,
     })
@@ -136,7 +136,7 @@ describe('SettingsPage', () => {
   it('shows a success toast when intercepting is turned on', async () => {
     const { useSettings } = await import('@/hooks/use-settings')
     vi.mocked(useSettings).mockReturnValue({
-      settings: { intercepting: false, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200 },
+      settings: { intercepting: false, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200, enabledOrigins: [] },
       update: vi.fn(),
       loading: false,
     })
@@ -165,5 +165,62 @@ describe('SettingsPage', () => {
     const { SettingsPage } = await import('@/pages/settings/settings-page')
     render(<SettingsPage />)
     expect(screen.getByRole('button', { name: /import/i })).toBeInTheDocument()
+  })
+})
+
+describe('SettingsPage — origin management', () => {
+  async function renderWithOrigins(origins: string[], updateMock = vi.fn()) {
+    const { useSettings } = await import('@/hooks/use-settings')
+    vi.mocked(useSettings).mockReturnValue({
+      settings: { intercepting: true, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200, enabledOrigins: origins },
+      update: updateMock,
+      loading: false,
+    })
+    const { SettingsPage } = await import('@/pages/settings/settings-page')
+    render(<SettingsPage />)
+    return updateMock
+  }
+
+  it('shows empty state when no origins are enabled', async () => {
+    await renderWithOrigins([])
+    expect(screen.getByText(/no origins enabled/i)).toBeInTheDocument()
+  })
+
+  it('shows each enabled origin in the list', async () => {
+    await renderWithOrigins(['http://localhost:3000', 'https://app.dev'])
+    expect(screen.getByText('http://localhost:3000')).toBeInTheDocument()
+    expect(screen.getByText('https://app.dev')).toBeInTheDocument()
+  })
+
+  it('normalises a full URL to its origin before saving', async () => {
+    const updateMock = await renderWithOrigins([])
+    const input = screen.getByPlaceholderText(/https:\/\/localhost/i)
+    fireEvent.change(input, { target: { value: 'https://app.dev/some/path?q=1' } })
+    fireEvent.click(screen.getByRole('button', { name: /add origin/i }))
+    expect(updateMock).toHaveBeenCalledWith({ enabledOrigins: ['https://app.dev'] })
+  })
+
+  it('rejects an unparseable string and does not call update', async () => {
+    const updateMock = await renderWithOrigins([])
+    const input = screen.getByPlaceholderText(/https:\/\/localhost/i)
+    fireEvent.change(input, { target: { value: 'not a url' } })
+    fireEvent.click(screen.getByRole('button', { name: /add origin/i }))
+    expect(updateMock).not.toHaveBeenCalled()
+    expect(screen.getByText(/invalid/i)).toBeInTheDocument()
+  })
+
+  it('ignores a duplicate origin silently', async () => {
+    const updateMock = await renderWithOrigins(['http://localhost:3000'])
+    const input = screen.getByPlaceholderText(/https:\/\/localhost/i)
+    fireEvent.change(input, { target: { value: 'http://localhost:3000' } })
+    fireEvent.click(screen.getByRole('button', { name: /add origin/i }))
+    expect(updateMock).not.toHaveBeenCalled()
+  })
+
+  it('remove button deletes only the target origin', async () => {
+    const updateMock = await renderWithOrigins(['http://localhost:3000', 'https://app.dev'])
+    const removeButtons = screen.getAllByRole('button', { name: /remove origin/i })
+    fireEvent.click(removeButtons[0]) // remove http://localhost:3000
+    expect(updateMock).toHaveBeenCalledWith({ enabledOrigins: ['https://app.dev'] })
   })
 })
