@@ -43,6 +43,25 @@ describe('App routing', () => {
     expect(await screen.findByText(/global interception/i)).toBeInTheDocument()
   })
 
+  it('shows stats badge on the Rules view', async () => {
+    render(<App />)
+    // "intercepts" only appears in the header badge, not in rule list rows
+    expect(await screen.findByText(/intercepts/)).toBeInTheDocument()
+  })
+
+  it('does NOT show stats badge on the Live Network view', async () => {
+    render(<App />)
+    await userEvent.click(screen.getByRole('button', { name: 'Live Network' }))
+    await screen.findByText('Live network')
+    expect(screen.queryByText(/intercepts/)).not.toBeInTheDocument()
+  })
+
+  it('shows Export button on the Rules view', async () => {
+    render(<App />)
+    await screen.findByRole('heading', { name: /intercept any request/i })
+    expect(screen.getByRole('button', { name: /export/i })).toBeInTheDocument()
+  })
+
   it('shows a warning-toned toast when intercepting is paused', async () => {
     const { container } = render(<App />)
     await userEvent.click(screen.getByRole('button', { name: /intercepting/i }))
