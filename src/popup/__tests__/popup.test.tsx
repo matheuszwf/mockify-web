@@ -56,12 +56,12 @@ async function renderPopup() {
 }
 
 describe('Popup — structure', () => {
-  it('renders the "Open Mockify" button', async () => {
+  it('renders the "Open panel" button', async () => {
     await renderPopup()
     expect(screen.getByRole('button', { name: /open mockify/i })).toBeInTheDocument()
   })
 
-  it('"Open Mockify" calls chrome.tabs.create with the panel URL', async () => {
+  it('"Open panel" calls chrome.tabs.create with the panel URL', async () => {
     await renderPopup()
     fireEvent.click(screen.getByRole('button', { name: /open mockify/i }))
     expect(chrome.tabs.create).toHaveBeenCalledWith({
@@ -129,17 +129,24 @@ describe('Popup — this site', () => {
   })
 })
 
-describe('Popup — active rules list', () => {
-  it('shows only rules with on: true', async () => {
+describe('Popup — rules list', () => {
+  it('shows all rules regardless of on/off status', async () => {
     await renderPopup()
     expect(screen.getByText('Get users')).toBeInTheDocument()
-    expect(screen.queryByText('Create order')).not.toBeInTheDocument()
+    expect(screen.getByText('Create order')).toBeInTheDocument()
   })
 
-  it('toggle switch on a rule calls toggle(ruleId)', async () => {
+  it('toggle switch on an active rule calls toggle(ruleId)', async () => {
     await renderPopup()
     const ruleSwitch = screen.getByRole('switch', { name: /toggle get users/i })
     fireEvent.click(ruleSwitch)
     expect(toggleMock).toHaveBeenCalledWith('r1')
+  })
+
+  it('toggle switch on an inactive rule calls toggle(ruleId)', async () => {
+    await renderPopup()
+    const ruleSwitch = screen.getByRole('switch', { name: /toggle create order/i })
+    fireEvent.click(ruleSwitch)
+    expect(toggleMock).toHaveBeenCalledWith('r2')
   })
 })

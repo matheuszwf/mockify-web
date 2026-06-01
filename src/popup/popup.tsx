@@ -63,10 +63,10 @@ export function Popup() {
         </div>
         <button
           onClick={openPanel}
-          className="flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground"
+          className="flex cursor-pointer items-center gap-1.5 rounded-md border border-primary/30 bg-primary/10 px-2.5 py-1 text-[11px] font-medium text-primary hover:bg-primary/20"
           aria-label="Open Mockify"
         >
-          Open Mockify <ExternalLink className="h-3 w-3" />
+          Open panel <ExternalLink className="h-3 w-3" />
         </button>
       </div>
 
@@ -102,7 +102,7 @@ export function Popup() {
 
       {/* This site */}
       <div className="border-b border-border px-4 py-3">
-        <div className="mb-2 text-[10px] font-mono tracking-widest text-muted-foreground">THIS SITE</div>
+        <div className="mb-2 text-[10px] font-mono tracking-widest text-muted-foreground">ENABLE ON THIS SITE</div>
         {currentOrigin === undefined ? (
           <p className="text-[12px] text-muted-foreground">Loading…</p>
         ) : currentOrigin === null ? (
@@ -119,14 +119,14 @@ export function Popup() {
         )}
       </div>
 
-      {/* Active rules */}
+      {/* Rules */}
       <div className="px-4 py-3">
-        <div className="mb-2 text-[10px] font-mono tracking-widest text-muted-foreground">ACTIVE RULES</div>
-        {activeRules.length === 0 ? (
-          <p className="text-[12px] text-muted-foreground">No active rules</p>
+        <div className="mb-2 text-[10px] font-mono tracking-widest text-muted-foreground">RULES</div>
+        {rules.length === 0 ? (
+          <p className="text-[12px] text-muted-foreground">No rules</p>
         ) : (
           <ul className="flex max-h-[180px] flex-col gap-1 overflow-y-auto">
-            {activeRules.map((rule) => (
+            {rules.map((rule) => (
               <li key={rule.id} className="flex items-center gap-2">
                 <MethodBadge m={rule.method} className="shrink-0 py-0 text-[10px]" />
                 <span className="flex-1 truncate text-[12px]">{rule.name}</span>
