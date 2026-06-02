@@ -48,6 +48,7 @@ export function LiveNetwork({
 
   // When the feed is cleared the origin filter resets.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (feed.length === 0) setOriginFilter('all')
   }, [feed.length])
 

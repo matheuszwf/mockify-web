@@ -22,6 +22,8 @@ export function RulesPage({ openRuleId, onRuleOpened }: RulesPageProps = {}) {
 
   useEffect(() => {
     if (openRuleId) {
+      // Intentional: sync the selection to an external open request (cross-page nav).
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setSelectedId(openRuleId)
       onRuleOpened?.()
     }

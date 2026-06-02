@@ -134,7 +134,7 @@ class MockXHR extends OrigXHR {
   open(method: string, url: string | URL, ...rest: unknown[]): void {
     this._xhrMethod = method.toUpperCase()
     this._xhrUrl = String(url)
-    // @ts-ignore - spreading unknown args into overloaded super.open
+    // @ts-expect-error - spreading unknown args into overloaded super.open
     super.open(method, String(url), ...rest)
   }
 

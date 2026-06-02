@@ -156,7 +156,7 @@ describe('useNetworkFeed — persistLog', () => {
   })
 
   it('does NOT save to storage when persistLog=false', async () => {
-    const { result: _ } = renderHook(() => useNetworkFeed(true, false, DEFAULT_CAP))
+    renderHook(() => useNetworkFeed(true, false, DEFAULT_CAP))
     fire(makeEvent())
 
     await act(async () => { await Promise.resolve() })

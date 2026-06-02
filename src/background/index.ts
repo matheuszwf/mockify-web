@@ -137,5 +137,3 @@ chrome.runtime.onMessage.addListener(async (msg: unknown, sender: chrome.runtime
 
 // Popup is now the default action — onClicked is not registered.
 // See manifest.json action.default_popup.
-
-chrome.action.onClicked  // referenced to ensure the type is available; no listener added

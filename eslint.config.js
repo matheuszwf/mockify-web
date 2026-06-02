@@ -32,6 +32,11 @@ export default [
     rules: {
       ...tsPlugin.configs.recommended.rules,
       ...reactHooks.configs.recommended.rules,
+      // TypeScript resolves identifiers and DOM lib types (RequestInit, HeadersInit,
+      // XMLHttpRequestBodyInit, React types in JSX, …); core no-undef does not and
+      // produces false positives on type-only references. typescript-eslint recommends
+      // disabling it for TS sources.
+      'no-undef': 'off',
     },
   },
   {
