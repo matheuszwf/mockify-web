@@ -24,6 +24,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Tooltips rendered with a light background on the dark theme; they now use the dark popover surface.
+- URL matching: a rule whose pattern was a **full URL** (e.g. `http://127.0.0.1:5500/api/v2/users`)
+  failed to intercept requests the page issued as a relative path (`fetch('/api/v2/users')`).
+  `matchesUrl` now matches the request against both its relative (`pathname+search`) and absolute
+  (resolved against the page origin) forms, so path and full-URL patterns both work.
 
 ## [0.1.0]
 
