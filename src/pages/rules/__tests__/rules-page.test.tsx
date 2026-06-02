@@ -52,6 +52,15 @@ describe('RulesPage', () => {
     )
   })
 
+  it('duplicates a rule: selects the clone and shows a toast', async () => {
+    renderPage()
+    await waitFor(() => expect(screen.getByDisplayValue('Current user')).toBeInTheDocument())
+    const duplicateButtons = screen.getAllByRole('button', { name: /duplicate rule/i })
+    await userEvent.click(duplicateButtons[0])
+    expect(screen.getByText('Rule duplicated')).toBeInTheDocument()
+    expect(screen.getByDisplayValue('Current user (copy)')).toBeInTheDocument()
+  })
+
   it('shows a toast when a rule is toggled off', async () => {
     renderPage()
     await waitFor(() => expect(screen.getByDisplayValue('Current user')).toBeInTheDocument())

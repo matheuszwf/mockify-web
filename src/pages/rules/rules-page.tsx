@@ -13,7 +13,7 @@ interface RulesPageProps {
 
 /** Rules screen: Hero + master-detail (list + editor) with a save toast. */
 export function RulesPage({ openRuleId, onRuleOpened }: RulesPageProps = {}) {
-  const { rules, add, update, toggle, remove, reorder } = useRules()
+  const { rules, add, clone, update, toggle, remove, reorder } = useRules()
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [draft, setDraft] = useState<Rule | null>(null)
   const [draftFor, setDraftFor] = useState<string | null>(null)
@@ -58,6 +58,13 @@ export function RulesPage({ openRuleId, onRuleOpened }: RulesPageProps = {}) {
     setSelectedId(nr.id)
   }
 
+  const cloneRule = (id: string) => {
+    const created = clone(id)
+    if (!created) return
+    setSelectedId(created.id)
+    show('Rule duplicated')
+  }
+
   const toggleRule = (id: string) => {
     const r = rules.find((x) => x.id === id)
     toggle(id)
@@ -80,6 +87,7 @@ export function RulesPage({ openRuleId, onRuleOpened }: RulesPageProps = {}) {
           setFilter={setFilter}
           onSelect={setSelectedId}
           onToggle={toggleRule}
+          onClone={cloneRule}
           onAdd={addRule}
           onReorder={reorder}
         />

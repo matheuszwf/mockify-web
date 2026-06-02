@@ -1,4 +1,5 @@
-import type { DragEvent, KeyboardEvent } from 'react'
+import type { DragEvent, KeyboardEvent, MouseEvent } from 'react'
+import { Copy } from 'lucide-react'
 import type { Rule } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { Switch } from '@/components/ui/switch'
@@ -13,6 +14,7 @@ interface RuleListItemProps {
   isOver: boolean
   onSelect: () => void
   onToggle: () => void
+  onClone: () => void
   onDragStart: (e: DragEvent) => void
   onDragOver: (e: DragEvent) => void
   onDrop: (e: DragEvent) => void
@@ -26,6 +28,7 @@ export function RuleListItem({
   isOver,
   onSelect,
   onToggle,
+  onClone,
   onDragStart,
   onDragOver,
   onDrop,
@@ -75,6 +78,18 @@ export function RuleListItem({
           >
             {rule.name || rule.url}
           </span>
+          <button
+            type="button"
+            aria-label="Duplicate rule"
+            onClick={(e: MouseEvent) => {
+              e.stopPropagation()
+              onClone()
+            }}
+            onKeyDown={(e) => e.stopPropagation()}
+            className="rounded p-1 text-muted-foreground opacity-0 transition hover:bg-secondary/40 hover:text-foreground focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring group-hover:opacity-100"
+          >
+            <Copy className="h-3.5 w-3.5" />
+          </button>
           <Switch checked={rule.on} onCheckedChange={onToggle} onClick={(e) => e.stopPropagation()} />
         </div>
         <span className="mt-0.5 block truncate font-mono text-[11px] text-muted-foreground">

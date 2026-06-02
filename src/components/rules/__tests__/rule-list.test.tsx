@@ -20,6 +20,7 @@ function Harness(props: Partial<ComponentProps<typeof RuleList>>) {
       onToggle={() => {}}
       onAdd={() => {}}
       onReorder={() => {}}
+      onClone={() => {}}
       {...props}
     />
   )
@@ -90,6 +91,16 @@ describe('RuleList', () => {
     render(<Harness rules={[r]} />)
     expect(screen.queryByText('RES')).not.toBeInTheDocument()
     expect(screen.queryByText('REQ')).not.toBeInTheDocument()
+  })
+
+  it('calls onClone with the row id when Duplicate is clicked, without selecting', async () => {
+    const onClone = vi.fn()
+    const onSelect = vi.fn()
+    render(<Harness onClone={onClone} onSelect={onSelect} />)
+    const buttons = screen.getAllByRole('button', { name: /duplicate rule/i })
+    await userEvent.click(buttons[0])
+    expect(onClone).toHaveBeenCalledWith('r1')
+    expect(onSelect).not.toHaveBeenCalled()
   })
 
   it('calls onReorder(dragged, target) on drop', () => {

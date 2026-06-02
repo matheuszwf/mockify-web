@@ -13,6 +13,7 @@ interface RuleListProps {
   setFilter: (v: string) => void
   onSelect: (id: string) => void
   onToggle: (id: string) => void
+  onClone: (id: string) => void
   onAdd: () => void
   onReorder: (draggedId: string, targetId: string) => void
 }
@@ -24,6 +25,7 @@ export function RuleList({
   setFilter,
   onSelect,
   onToggle,
+  onClone,
   onAdd,
   onReorder,
 }: RuleListProps) {
@@ -72,6 +74,7 @@ export function RuleList({
             isOver={r.id === overId && !!dragId && dragId !== r.id}
             onSelect={() => onSelect(r.id)}
             onToggle={() => onToggle(r.id)}
+            onClone={() => onClone(r.id)}
             onDragStart={(e: DragEvent) => {
               dragIdRef.current = r.id
               setDragId(r.id)
