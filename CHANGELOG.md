@@ -8,7 +8,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Duplicate action in the rule list — clones a rule (fresh id, `"… (copy)"` name, **disabled by
+  default**) right below the source.
+- JSON body validation in the rule editor — inline error and a blocked Save when a mock-response or
+  request-rewrite body is malformed JSON (`application/json` only; empty bodies stay valid).
+- Dismissible hero banner on the Rules screen — a close button hides it, and the dismissal persists
+  across reloads via a new `Settings.heroDismissed` flag.
 - `README.md`, `CONTRIBUTING.md`, `LICENSE` (MIT), this changelog, and GitHub PR/issue templates.
+
+### Changed
+- Live Network "Go to rule" hint now uses the shared shadcn tooltip primitive, with per-screen
+  placement (right on Live Network, left on Rules).
+- Added a Husky pre-commit hook that runs ESLint and the Vitest suite, and cleared all pre-existing
+  lint errors so commits stay green.
+
+### Fixed
+- Tooltips rendered with a light background on the dark theme; they now use the dark popover surface.
 
 ## [0.1.0]
 
