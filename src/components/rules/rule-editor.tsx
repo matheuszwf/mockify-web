@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Check, Download, List, Trash2, Upload } from 'lucide-react'
 import type { Rule } from '@/lib/types'
 import { MATCH_PLACEHOLDER } from '@/lib/types'
+import { validateJsonBody } from '@/lib/json-validation'
 import { cn } from '@/lib/utils'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -47,9 +48,15 @@ export function RuleEditor({ rule, onChange, onSave, onDelete }: RuleEditorProps
   const reqHeadersOn = !!rule.reqHeadersOn
   const responseActive = resOn || resHeadersOn
   const requestActive = rule.reqOn || reqHeadersOn
-  const tabs: [typeof tab, string, boolean][] = [
-    ['response', 'Response', responseActive],
-    ['request', 'Request', requestActive],
+
+  // Block save while an enabled JSON body is malformed; empty/non-JSON never blocks.
+  const bodyError = resOn ? validateJsonBody(rule.body, rule.contentType) : null
+  const reqBodyError = rule.reqOn ? validateJsonBody(rule.reqBody, rule.reqContentType) : null
+  const hasError = !!bodyError || !!reqBodyError
+
+  const tabs: [typeof tab, string, boolean, boolean][] = [
+    ['response', 'Response', responseActive, !!bodyError],
+    ['request', 'Request', requestActive, !!reqBodyError],
   ]
 
   return (
@@ -104,7 +111,7 @@ export function RuleEditor({ rule, onChange, onSave, onDelete }: RuleEditorProps
 
       {/* tabs */}
       <div className="flex items-center gap-1 border-b border-border px-4 pt-2">
-        {tabs.map(([id, label, on]) => (
+        {tabs.map(([id, label, on, err]) => (
           <button
             key={id}
             type="button"
@@ -116,7 +123,12 @@ export function RuleEditor({ rule, onChange, onSave, onDelete }: RuleEditorProps
             )}
           >
             {label}
-            <span className={cn('h-1.5 w-1.5 rounded-full', on ? 'bg-primary' : 'bg-border')} />
+            <span
+              className={cn(
+                'h-1.5 w-1.5 rounded-full',
+                err ? 'bg-rose-500' : on ? 'bg-primary' : 'bg-border',
+              )}
+            />
           </button>
         ))}
       </div>
@@ -172,6 +184,7 @@ export function RuleEditor({ rule, onChange, onSave, onDelete }: RuleEditorProps
                     value={rule.body}
                     onChange={(v) => set({ body: v })}
                     placeholder="// empty body"
+                    error={bodyError}
                   />
                 </div>
               )}
@@ -231,6 +244,7 @@ export function RuleEditor({ rule, onChange, onSave, onDelete }: RuleEditorProps
                     value={rule.reqBody}
                     onChange={(v) => set({ reqBody: v })}
                     placeholder="// define the body to inject"
+                    error={reqBodyError}
                   />
                   <MergeHint mode={rule.reqBodyMode || 'merge'} />
                 </div>
@@ -276,7 +290,12 @@ export function RuleEditor({ rule, onChange, onSave, onDelete }: RuleEditorProps
           <Trash2 className="h-4 w-4" />
           Delete
         </Button>
-        <Button onClick={onSave}>
+        <Button
+          onClick={() => {
+            if (!hasError) onSave()
+          }}
+          disabled={hasError}
+        >
           <Check className="h-4 w-4" />
           Save rule
         </Button>
