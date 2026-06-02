@@ -196,7 +196,7 @@ export function LiveNetwork({
                           <span className="truncate font-mono text-[11px]">{rule.name}</span>
                         </button>
                       </TooltipTrigger>
-                      <TooltipContent>Go to rule</TooltipContent>
+                      <TooltipContent side="right">Go to rule</TooltipContent>
                     </Tooltip>
                   )}
                 </span>

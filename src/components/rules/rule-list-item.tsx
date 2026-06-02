@@ -94,7 +94,7 @@ export function RuleListItem({
                 <Copy className="h-3.5 w-3.5" />
               </button>
             </TooltipTrigger>
-            <TooltipContent>Duplicate rule</TooltipContent>
+            <TooltipContent side="left">Duplicate rule</TooltipContent>
           </Tooltip>
           <Switch
             checked={rule.on}
