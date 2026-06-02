@@ -110,6 +110,7 @@ describe('Popup — this site', () => {
         intercepting: true, logNetwork: true, countBadge: true,
         persistLog: false, feedCap: 200,
         enabledOrigins: ['http://localhost:3000'],
+        heroDismissed: false,
       },
       update: updateMock,
       loading: false,

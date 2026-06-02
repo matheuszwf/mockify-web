@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Rule } from '@/lib/types'
 import { useRules } from '@/hooks/use-rules'
+import { useSettings } from '@/hooks/use-settings'
 import { useToastContext } from '@/components/app-shell/toast'
 import { Hero } from '@/components/rules/hero'
 import { RuleList } from '@/components/rules/rule-list'
@@ -14,6 +15,7 @@ interface RulesPageProps {
 /** Rules screen: Hero + master-detail (list + editor) with a save toast. */
 export function RulesPage({ openRuleId, onRuleOpened }: RulesPageProps = {}) {
   const { rules, add, clone, update, toggle, remove, reorder } = useRules()
+  const { settings, update: updateSettings } = useSettings()
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [draft, setDraft] = useState<Rule | null>(null)
   const [draftFor, setDraftFor] = useState<string | null>(null)
@@ -80,7 +82,7 @@ export function RulesPage({ openRuleId, onRuleOpened }: RulesPageProps = {}) {
 
   return (
     <div className="flex flex-col gap-5">
-      <Hero />
+      {!settings.heroDismissed && <Hero onClose={() => updateSettings({ heroDismissed: true })} />}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[360px_minmax(0,1fr)]">
         <RuleList
           rules={rules}

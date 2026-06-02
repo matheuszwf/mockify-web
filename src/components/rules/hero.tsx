@@ -1,7 +1,12 @@
+import { X } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 
-/** Marketing banner at the top of the Rules screen. */
-export function Hero() {
+interface HeroProps {
+  onClose: () => void
+}
+
+/** Marketing banner at the top of the Rules screen. Dismissible (persists). */
+export function Hero({ onClose }: HeroProps) {
   return (
     <Card className="relative overflow-hidden" style={{ height: 132 }}>
       <div
@@ -22,6 +27,14 @@ export function Hero() {
         className="pointer-events-none absolute -bottom-32 -left-10 h-64 w-64 rounded-full blur-3xl"
         style={{ background: 'rgba(45, 212, 191, 0.13)' }}
       />
+      <button
+        type="button"
+        aria-label="Dismiss"
+        onClick={onClose}
+        className="absolute right-3 top-3 z-10 cursor-pointer rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+      >
+        <X className="h-4 w-4" />
+      </button>
       <div className="relative flex h-full flex-col justify-center px-6">
         <h1 className="text-[30px] font-semibold leading-[1.08] tracking-tight">
           Intercept any request.{' '}

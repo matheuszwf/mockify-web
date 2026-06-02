@@ -41,7 +41,7 @@ describe('MATCH_PLACEHOLDER', () => {
 })
 
 describe('DEFAULT_SETTINGS', () => {
-  it('exposes all 6 settings with correct defaults', () => {
+  it('exposes all 7 settings with correct defaults', () => {
     expect(DEFAULT_SETTINGS).toEqual({
       intercepting: true,
       logNetwork: true,
@@ -49,11 +49,13 @@ describe('DEFAULT_SETTINGS', () => {
       persistLog: false,
       feedCap: 200,
       enabledOrigins: [],
+      heroDismissed: false,
     })
     expect(Object.keys(DEFAULT_SETTINGS).sort()).toEqual<(keyof Settings)[]>([
       'countBadge',
       'enabledOrigins',
       'feedCap',
+      'heroDismissed',
       'intercepting',
       'logNetwork',
       'persistLog',

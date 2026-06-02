@@ -10,7 +10,7 @@ vi.mock('@/components/app-shell/toast', () => ({
 
 vi.mock('@/hooks/use-settings', () => ({
   useSettings: vi.fn(() => ({
-    settings: { intercepting: true, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200, enabledOrigins: [] },
+    settings: { intercepting: true, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200, enabledOrigins: [], heroDismissed: false },
     update: vi.fn(),
     loading: false,
   })),
@@ -44,7 +44,7 @@ describe('SettingsPage', () => {
     const { useSettings } = await import('@/hooks/use-settings')
     const updateMock = vi.fn()
     vi.mocked(useSettings).mockReturnValue({
-      settings: { intercepting: true, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200, enabledOrigins: [] },
+      settings: { intercepting: true, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200, enabledOrigins: [], heroDismissed: false },
       update: updateMock,
       loading: false,
     })
@@ -59,7 +59,7 @@ describe('SettingsPage', () => {
     const { useSettings } = await import('@/hooks/use-settings')
     const updateMock = vi.fn()
     vi.mocked(useSettings).mockReturnValue({
-      settings: { intercepting: true, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200, enabledOrigins: [] },
+      settings: { intercepting: true, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200, enabledOrigins: [], heroDismissed: false },
       update: updateMock,
       loading: false,
     })
@@ -81,7 +81,7 @@ describe('SettingsPage', () => {
     const { useSettings } = await import('@/hooks/use-settings')
     const updateMock = vi.fn()
     vi.mocked(useSettings).mockReturnValue({
-      settings: { intercepting: true, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200, enabledOrigins: [] },
+      settings: { intercepting: true, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200, enabledOrigins: [], heroDismissed: false },
       update: updateMock,
       loading: false,
     })
@@ -97,7 +97,7 @@ describe('SettingsPage', () => {
     const { useSettings } = await import('@/hooks/use-settings')
     const updateMock = vi.fn()
     vi.mocked(useSettings).mockReturnValue({
-      settings: { intercepting: true, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200, enabledOrigins: [] },
+      settings: { intercepting: true, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200, enabledOrigins: [], heroDismissed: false },
       update: updateMock,
       loading: false,
     })
@@ -113,7 +113,7 @@ describe('SettingsPage', () => {
     const { useSettings } = await import('@/hooks/use-settings')
     const updateMock = vi.fn()
     vi.mocked(useSettings).mockReturnValue({
-      settings: { intercepting: true, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200, enabledOrigins: [] },
+      settings: { intercepting: true, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200, enabledOrigins: [], heroDismissed: false },
       update: updateMock,
       loading: false,
     })
@@ -136,7 +136,7 @@ describe('SettingsPage', () => {
   it('shows a success toast when intercepting is turned on', async () => {
     const { useSettings } = await import('@/hooks/use-settings')
     vi.mocked(useSettings).mockReturnValue({
-      settings: { intercepting: false, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200, enabledOrigins: [] },
+      settings: { intercepting: false, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200, enabledOrigins: [], heroDismissed: false },
       update: vi.fn(),
       loading: false,
     })
@@ -172,7 +172,7 @@ describe('SettingsPage — origin management', () => {
   async function renderWithOrigins(origins: string[], updateMock = vi.fn()) {
     const { useSettings } = await import('@/hooks/use-settings')
     vi.mocked(useSettings).mockReturnValue({
-      settings: { intercepting: true, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200, enabledOrigins: origins },
+      settings: { intercepting: true, logNetwork: true, countBadge: false, persistLog: false, feedCap: 200, enabledOrigins: origins, heroDismissed: false },
       update: updateMock,
       loading: false,
     })

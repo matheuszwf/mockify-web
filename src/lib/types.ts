@@ -87,6 +87,8 @@ export interface Settings {
   feedCap: number
   /** Origins (scheme+host+port) where interception is active. Empty = intercept nothing. */
   enabledOrigins: string[]
+  /** Hides the Rules screen hero banner once the user dismisses it. */
+  heroDismissed: boolean
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -96,6 +98,7 @@ export const DEFAULT_SETTINGS: Settings = {
   persistLog: false,
   feedCap: 200,
   enabledOrigins: [],
+  heroDismissed: false,
 }
 
 /** Placeholder hints for the URL field, keyed by match type. */
