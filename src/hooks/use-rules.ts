@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { Rule } from '@/lib/types'
+import type { HeaderRow, Rule } from '@/lib/types'
 import { createRule } from '@/lib/types'
 import { getRules, setRules, subscribe } from '@/lib/storage'
 
@@ -44,6 +44,36 @@ export function useRules() {
     return rule
   }, [commit])
 
+  /**
+   * Duplicates a rule: fresh id, "(copy)" name, disabled, hit count reset. The
+   * clone is inserted right after its source and is returned (or `null` if the
+   * id is unknown). It starts disabled so it can never double-match the original.
+   */
+  const clone = useCallback(
+    (id: string): Rule | null => {
+      const source = rules.find((r) => r.id === id)
+      if (!source) return null
+      const copy: Rule = {
+        ...source,
+        id: 'r' + crypto.randomUUID().slice(0, 8),
+        name: `${source.name} (copy)`,
+        on: false,
+        hits: 0,
+        headers: source.headers.map((h) => h.slice() as HeaderRow),
+        reqHeaders: source.reqHeaders.map((h) => h.slice() as HeaderRow),
+      }
+      commit((rs) => {
+        const i = rs.findIndex((r) => r.id === id)
+        if (i === -1) return [...rs, copy]
+        const next = rs.slice()
+        next.splice(i + 1, 0, copy)
+        return next
+      })
+      return copy
+    },
+    [rules, commit],
+  )
+
   const update = useCallback(
     (rule: Rule) => commit((rs) => rs.map((r) => (r.id === rule.id ? rule : r))),
     [commit],
@@ -73,5 +103,5 @@ export function useRules() {
 
   const replaceAll = useCallback((next: Rule[]) => commit(() => next), [commit])
 
-  return { rules, loading, add, update, toggle, remove, reorder, replaceAll }
+  return { rules, loading, add, clone, update, toggle, remove, reorder, replaceAll }
 }
