@@ -98,6 +98,34 @@ describe('matchesUrl — query string stripping', () => {
   })
 })
 
+describe('matchesUrl — full-URL pattern vs relative request (bug fix)', () => {
+  // A page doing fetch('/path') makes the patch see a RELATIVE url string. A full-URL pattern
+  // must still match by resolving the request against the page origin.
+  const origin = location.origin
+
+  it('exact full-URL pattern matches a relative request on the same origin', () => {
+    expect(matchesUrl(`${origin}/api/v2/users/me`, 'exact', '/api/v2/users/me')).toBe(true)
+  })
+
+  it('startsWith full-URL prefix matches a relative request', () => {
+    expect(matchesUrl(`${origin}/api/v2/`, 'startsWith', '/api/v2/users/me')).toBe(true)
+  })
+
+  it('wildcard full-URL pattern matches a relative request', () => {
+    expect(matchesUrl(`${origin}/api/v2/*`, 'wildcard', '/api/v2/users/me')).toBe(true)
+  })
+
+  it('relative path pattern still matches a relative request', () => {
+    expect(matchesUrl('/api/v2/users/me', 'exact', '/api/v2/users/me')).toBe(true)
+  })
+
+  it('exact full-URL pattern for a different origin does NOT match', () => {
+    expect(matchesUrl('http://other.example:9999/api/v2/users/me', 'exact', '/api/v2/users/me')).toBe(
+      false,
+    )
+  })
+})
+
 describe('matchesUrl — empty pattern', () => {
   it('returns false for empty pattern regardless of match type', () => {
     expect(matchesUrl('', 'exact', 'https://example.com/api')).toBe(false)

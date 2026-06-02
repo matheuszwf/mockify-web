@@ -1,37 +1,57 @@
 import type { MatchType, Rule } from './types'
 
-/** Reduces an absolute URL to pathname + query; returns the input if unparseable. */
-function toRelativeTarget(url: string): string {
+/** The page origin, when running in a DOM context; `undefined` otherwise. */
+function pageOrigin(): string | undefined {
+  return typeof location !== 'undefined' ? location.origin : undefined
+}
+
+/**
+ * Builds both forms of the request URL so a pattern written either as a path (`/api/x`) or a full
+ * URL (`https://host/api/x`) matches regardless of how the page issued the request:
+ * - `rel` — `pathname + search` (origin stripped), so path patterns match any origin.
+ * - `abs` — resolved against the page origin, so full-URL patterns match even when the page called
+ *   `fetch('/path')` (which the patch sees as a relative string).
+ */
+function requestForms(url: string): { rel: string; abs: string } {
+  let abs = url
   try {
-    const u = new URL(url)
-    return u.pathname + u.search
+    abs = new URL(url, pageOrigin()).href
   } catch {
-    return url
+    abs = url
   }
+  let rel = url
+  try {
+    const u = new URL(abs)
+    rel = u.pathname + u.search
+  } catch {
+    rel = url
+  }
+  return { rel, abs }
 }
 
 export function matchesUrl(pattern: string, matchType: MatchType, url: string): boolean {
   if (!pattern) return false
 
-  const rawTarget = pattern.startsWith('/') ? toRelativeTarget(url) : url
+  const { rel, abs } = requestForms(url)
 
-  // Strip query string from target when pattern has no query — lets /api/users
+  // Strip query string from each target when the pattern has no query — lets /api/users
   // match /api/users?page=1 without requiring the user to account for params.
-  const target = pattern.includes('?') ? rawTarget : rawTarget.split('?')[0]
+  const strip = (s: string) => (pattern.includes('?') ? s : s.split('?')[0])
+  const targets = [strip(rel), strip(abs)]
 
   switch (matchType) {
     case 'exact':
-      return target === pattern
+      return targets.some((t) => t === pattern)
     case 'wildcard': {
       const regex = new RegExp(
         '^' + pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$',
       )
-      return regex.test(target)
+      return targets.some((t) => regex.test(t))
     }
     case 'startsWith':
-      return target.startsWith(pattern)
+      return targets.some((t) => t.startsWith(pattern))
     case 'endsWith':
-      return target.endsWith(pattern)
+      return targets.some((t) => t.endsWith(pattern))
   }
 }
 
