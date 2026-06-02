@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { Braces } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
 /** One indentation level inside the code editor. */
 const INDENT = '  '
@@ -64,9 +65,10 @@ interface CodeEditorProps {
   value: string
   onChange: (v: string) => void
   placeholder?: string
+  error?: string | null
 }
 
-export function CodeEditor({ value, onChange, placeholder }: CodeEditorProps) {
+export function CodeEditor({ value, onChange, placeholder, error }: CodeEditorProps) {
   const text = value || ''
   const lines = text.length ? text.split('\n') : ['']
   const ref = useRef<HTMLTextAreaElement>(null)
@@ -111,51 +113,59 @@ export function CodeEditor({ value, onChange, placeholder }: CodeEditorProps) {
   }
 
   return (
-    <div className="relative overflow-hidden rounded-md border border-border bg-background/60 font-mono text-[12.5px] leading-[1.7]">
-      <button
-        type="button"
-        onClick={handleFormat}
-        className="absolute right-3 top-3 z-10 flex cursor-pointer items-center gap-1 rounded border border-border bg-card/80 px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+    <div>
+      <div
+        className={cn(
+          'relative overflow-hidden rounded-md border bg-background/60 font-mono text-[12.5px] leading-[1.7]',
+          error ? 'border-rose-500/60' : 'border-border',
+        )}
       >
-        <Braces className="h-3 w-3" />
-        Format
-      </button>
+        <button
+          type="button"
+          onClick={handleFormat}
+          className="absolute right-3 top-3 z-10 flex cursor-pointer items-center gap-1 rounded border border-border bg-card/80 px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+        >
+          <Braces className="h-3 w-3" />
+          Format
+        </button>
 
-      {/*
+        {/*
         CSS Grid overlay: highlight div and textarea share the same grid cell [1,1].
         The highlight div (in normal flow) drives the cell height, and the textarea
         stretches to fill it via grid's default align-self:stretch. Both scroll
         together inside the overflow container — this avoids the absolute-inset-0
         height mismatch that appears when a maxHeight scroll container is used.
       */}
-      <div className="overflow-auto" style={{ minHeight: 132, maxHeight: MAX_H }}>
-        <div className="grid grid-cols-1">
-          <div
-            className="col-start-1 row-start-1 select-none p-3"
-            aria-hidden="true"
-            style={{ pointerEvents: 'none' }}
-          >
-            {lines.map((ln, i) => (
-              <div key={i} className="flex">
-                <span className="w-9 shrink-0 pr-3 text-right text-muted-foreground/50">
-                  {i + 1}
-                </span>
-                <span className="whitespace-pre">{ln ? hlLine(ln) : ' '}</span>
-              </div>
-            ))}
+        <div className="overflow-auto" style={{ minHeight: 132, maxHeight: MAX_H }}>
+          <div className="grid grid-cols-1">
+            <div
+              className="col-start-1 row-start-1 select-none p-3"
+              aria-hidden="true"
+              style={{ pointerEvents: 'none' }}
+            >
+              {lines.map((ln, i) => (
+                <div key={i} className="flex">
+                  <span className="w-9 shrink-0 pr-3 text-right text-muted-foreground/50">
+                    {i + 1}
+                  </span>
+                  <span className="whitespace-pre">{ln ? hlLine(ln) : ' '}</span>
+                </div>
+              ))}
+            </div>
+            <textarea
+              ref={ref}
+              value={text}
+              onChange={(e) => onChange(e.target.value)}
+              onKeyDown={onKeyDown}
+              spellCheck={false}
+              wrap="off"
+              placeholder={placeholder}
+              className="col-start-1 row-start-1 resize-none whitespace-pre bg-transparent p-3 pl-12 font-mono text-[12.5px] leading-[1.7] text-transparent caret-foreground outline-none placeholder:text-muted-foreground/50"
+            />
           </div>
-          <textarea
-            ref={ref}
-            value={text}
-            onChange={(e) => onChange(e.target.value)}
-            onKeyDown={onKeyDown}
-            spellCheck={false}
-            wrap="off"
-            placeholder={placeholder}
-            className="col-start-1 row-start-1 resize-none whitespace-pre bg-transparent p-3 pl-12 font-mono text-[12.5px] leading-[1.7] text-transparent caret-foreground outline-none placeholder:text-muted-foreground/50"
-          />
         </div>
       </div>
+      {error && <p className="mt-1.5 text-[11px] text-rose-400">{error}</p>}
     </div>
   )
 }

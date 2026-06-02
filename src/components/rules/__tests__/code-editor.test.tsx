@@ -61,4 +61,21 @@ describe('CodeEditor', () => {
     await userEvent.click(screen.getByRole('button', { name: /format/i }))
     expect(onChange).not.toHaveBeenCalled()
   })
+
+  it('shows the inline error message when error is set', () => {
+    render(<CodeEditor value="{ bad" onChange={() => {}} error="Invalid JSON: oops" />)
+    expect(screen.getByText('Invalid JSON: oops')).toBeInTheDocument()
+  })
+
+  it('does not render an error message when error is absent', () => {
+    render(<CodeEditor value="{}" onChange={() => {}} />)
+    expect(screen.queryByText(/invalid json/i)).not.toBeInTheDocument()
+  })
+
+  it('stays editable while an error is shown', async () => {
+    const onChange = vi.fn()
+    render(<CodeEditor value="" onChange={onChange} error="Invalid JSON: x" />)
+    await userEvent.type(screen.getByRole('textbox'), 'y')
+    expect(onChange).toHaveBeenCalledWith('y')
+  })
 })
